@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,6 +271,15 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.15 =
+
+* Fixed: AI clients could not sign in on hosts that answer /.well-known/ requests themselves, such as SiteGround (#1 (https://github.com/msrbuilds/emcp-lite/issues/1)). The Connection screen's discovery check now offers "Create discovery files", which writes the two sign-in documents as plain files where clients look for them. EMCP never overwrites a file it did not write, keeps its files up to date when the site address changes, removes them when permalinks are set to Plain or the plugin is uninstalled, and refuses sites in a subfolder of their domain.
+* Fixed: AI clients could not sign in while a security plugin limited the REST API to logged-in users. EMCP now lets through only its own public sign-in routes for requests without credentials, and the MCP route only for a valid EMCP access token. This overrides a "REST API for logged-in users only" setting for AI clients that hold a valid EMCP token; the token still grants nothing more. The filter emcp_tools_oauth_rest_exemption turns it off.
+* Fixed: An AI client could be told its registration worked when it had not been saved. Registration now reads the new client back and answers with an error if it is missing. The Connection screen lists the last sign-in events under Connected apps, with a short client code and never a token.
+* Fixed: Saving a large Elementor page could run out of memory, because WordPress loaded a copy of the page from every revision while saving. A save also no longer reports failure when the page was stored but its History record could not be written.
+* Fixed: The WP Mail SMTP, LiteSpeed Cache, Wordfence, Custom Post Type UI, Pods and Redirection tools stopped at the next minor release of their plugin. They now accept the tested version and any later release in the same major series.
+* Improved: When a tool call is refused, the AI client now sees its error code and short, safe details such as the version to retry with.
+
 = 1.0.14 =
 
 * New: An optional opt-in the first time an administrator opens EMCP Lite: share a few site details with EMCP and get product news by email after confirming. Skip is always one click, and Data sharing shows the state and turns sharing off at any time.
@@ -347,6 +356,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.15 =
+
+Fixes AI sign-in on hosts that answer /.well-known/ themselves and with security plugins that limit the REST API, and lowers memory use when saving large Elementor pages.
 
 = 1.0.14 =
 

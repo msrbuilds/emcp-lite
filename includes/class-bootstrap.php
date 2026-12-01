@@ -157,11 +157,14 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-sync.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-settings-sync.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-store.php';
+		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-events.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-metadata.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-clients.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-authorize.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-token.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-bearer.php';
+		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-rest-exemption.php';
+		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-static-discovery.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-server.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-change-log.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-lease.php';
@@ -172,6 +175,7 @@ class EMCP_Tools_Bootstrap {
 			}
 		}
 		require_once EMCP_TOOLS_DIR . 'includes/class-query-capture.php';
+		require_once EMCP_TOOLS_DIR . 'includes/class-version-gate.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-api.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-writer.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-integration.php';

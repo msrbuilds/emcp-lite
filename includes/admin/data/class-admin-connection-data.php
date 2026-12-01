@@ -228,6 +228,30 @@ final class EMCP_Tools_Admin_Connection_Data {
 		return $ok ? true : new WP_Error( 'emcp_setup_expect', __( 'That credential cannot be used for this setup.', 'emcp-lite' ), array( 'status' => 400 ) );
 	}
 
+	/**
+	 * Recent OAuth registration events (#209), newest first, for display.
+	 *
+	 * @return array<int,array{when:string,stage:string,result:string,client:string,agent:string}>
+	 */
+	public static function oauth_events(): array {
+		if ( ! class_exists( 'EMCP_Tools_OAuth_Events' ) ) {
+			return array();
+		}
+		return array_map(
+			static function ( array $e ): array {
+				return array(
+					'when'   => wp_date( 'Y-m-d H:i', (int) ( $e['time'] ?? 0 ) ),
+					'stage'  => (string) ( $e['stage'] ?? '' ),
+					'result' => (string) ( $e['result'] ?? '' ),
+					'client' => (string) ( $e['client'] ?? '' ),
+					'agent'  => (string) ( $e['agent'] ?? '' ),
+					'count'  => max( 1, (int) ( $e['count'] ?? 1 ) ),
+				);
+			},
+			EMCP_Tools_OAuth_Events::recent()
+		);
+	}
+
 	/** The screen payload. */
 	public function payload(): array {
 		$clients = array();
@@ -270,6 +294,7 @@ final class EMCP_Tools_Admin_Connection_Data {
 			'status'          => $this->status(),
 			'oauth'           => $this->oauth(),
 			'apps'            => $this->apps(),
+			'oauthEvents'     => self::oauth_events(),
 			'advanced'        => $this->advanced(),
 			'services'        => $this->services(),
 			'cloud'           => $this->cloud(),

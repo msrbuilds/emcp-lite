@@ -89,6 +89,7 @@ final class EMCP_Lite_Uninstall {
 	/** Clear credentials for the current site without deleting content or History. */
 	private static function site(): void {
 		global $wpdb;
+		self::remove_oauth_extras();
 		foreach ( array( 'emcp_tools_cloud_connection', 'emcp_tools_site_uuid', 'emcp_tools_cloud_identity_base', 'emcp_tools_gateway_provisioned', 'emcp_tools_gateway_tokens_extended', 'emcp_tools_oauth_db_version', 'emcp_tools_oauth_gc_throttle', 'emcp_tools_unsplash_access_key', 'emcp_tools_pexels_api_key', 'emcp_tools_pixabay_api_key' ) as $option ) {
 			delete_option( $option );
 		}
@@ -103,5 +104,20 @@ final class EMCP_Lite_Uninstall {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Enumerate plugin credential transients once during uninstall.
 		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_emcp_oauth_code_' ) . '%' ) );
 		foreach ( $names as $name ) { delete_transient( substr( $name, strlen( '_transient_' ) ) ); }
+	}
+
+	/**
+	 * OAuth sign-in events and the discovery files EMCP wrote (emcp-lite#1).
+	 * Files someone edited stay; an unknown web root keeps the record.
+	 */
+	public static function remove_oauth_extras(): void {
+		if ( ! class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) && is_file( __DIR__ . '/oauth/class-oauth-static-discovery.php' ) ) {
+			require_once __DIR__ . '/oauth/class-oauth-static-discovery.php';
+		}
+		if ( class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) ) {
+			EMCP_Tools_OAuth_Static_Discovery::remove();
+		}
+		delete_option( 'emcp_tools_oauth_events' );
+		delete_option( 'emcp_tools_oauth_events_signin' );
 	}
 }

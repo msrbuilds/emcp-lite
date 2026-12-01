@@ -19,6 +19,29 @@ import {
 
 const API = '/emcp-tools/v1/admin/connection';
 
+/**
+ * Label for one OAuth registration event (#209).
+ *
+ * @param {Object} e Event: stage, result.
+ * @return {string} Label.
+ */
+function eventLabel( e ) {
+	const labels = {
+		'register:ok': __( 'Registered', 'emcp-lite' ),
+		'register:failed': __(
+			'Registration could not be saved',
+			'emcp-lite'
+		),
+		'authorize:unknown_client': __(
+			'Unknown app at sign-in',
+			'emcp-lite'
+		),
+		'gc:deleted': __( 'Removed: never signed in', 'emcp-lite' ),
+		'delete:deleted': __( 'Removed', 'emcp-lite' ),
+	};
+	return labels[ e.stage + ':' + e.result ] || e.stage + ' ' + e.result;
+}
+
 export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 	const toast = useToast();
 	const confirm = useConfirm();
@@ -256,6 +279,41 @@ export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 							</li>
 						) ) }
 					</ul>
+					{ ( data.oauthEvents || [] ).length > 0 && (
+						<details className="eui-conn__events">
+							<summary>
+								{ __( 'Recent sign-in events', 'emcp-lite' ) }
+							</summary>
+							<ul>
+								{ data.oauthEvents.map( ( e, i ) => (
+									<li key={ i }>
+										<span className="eui-conn__muted">
+											{ e.when }
+										</span>{ ' ' }
+										{ eventLabel( e ) }
+										{ e.client ? ' · ' + e.client : '' }
+										{ e.count > 1 ? ' × ' + e.count : '' }
+										{ e.agent
+											? ' · ' +
+												sprintf(
+													/* translators: %s: user agent the app sent. */ __(
+														'reported as %s',
+														'emcp-lite'
+													),
+													e.agent
+												)
+											: '' }
+									</li>
+								) ) }
+							</ul>
+							<p className="eui-conn__muted">
+								{ __(
+									'An app that reports an unknown app at sign-in is using a registration this site no longer has. Compare the client codes: a different code means the app kept an old registration.',
+									'emcp-lite'
+								) }
+							</p>
+						</details>
+					) }
 				</section>
 			</Card>
 			<Card>
