@@ -84,9 +84,9 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		$root   = self::root( $root );
 		$source = $source ?? self::live_source();
-		$denied = self::precondition( $source );
-		if ( $denied ) {
-			return $denied;
+		$refused = self::source_refusal( $source );
+		if ( $refused ) {
+			return $refused;
 		}
 		if ( '' === $root ) {
 			return new WP_Error( 'home_root_unknown', __( 'EMCP could not work out which folder your home address serves, so nothing was written. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-lite' ), array( 'status' => 400 ) );
@@ -139,14 +139,17 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( ! $owned || self::multisite() ) {
 			return 0;
 		}
-		$root   = self::root( $root );
-		$source = $source ?? self::live_source();
+		$root     = self::root( $root );
+		$source   = $source ?? self::live_source();
 		if ( '' === $root ) {
 			return 0;
 		}
-		// Plain permalinks or a home in a subfolder: the owned files go, and
-		// nothing is written at the shared bare paths (ticket 156).
-		$blocked  = null !== self::precondition( $source );
+		// A source write() would refuse (plain permalinks, a subfolder home) takes the files away
+		// instead of putting them at the shared bare paths (ticket 156).
+		if ( self::source_refusal( $source ) ) {
+			self::remove( $root );
+			return 0;
+		}
 		$files    = array();
 		$replaced = array();
 		foreach ( $owned as $rel => $sha ) {
@@ -165,7 +168,7 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		$n = 0;
 		foreach ( self::targets( $source ) as $rel => $doc ) {
-			if ( $blocked || empty( $replaced[ self::kind( $rel ) ] ) || isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
+			if ( empty( $replaced[ self::kind( $rel ) ] ) || isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
 				continue;
 			}
 			$abs   = $root . '/' . $rel;
@@ -177,6 +180,21 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		self::save( (string) $source['issuer'], $files );
 		return $n;
+	}
+
+	/** Why these documents may not be written as files, or null. */
+	private static function source_refusal( array $source ): ?WP_Error {
+		// Clients look for the files at the origin root; a WordPress that lives
+		// in a subfolder has no place to put them (#review, Lite #1).
+		if ( '' !== trim( (string) wp_parse_url( (string) ( $source['home'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'home_in_subfolder', __( 'This site lives in a subfolder of its domain, so discovery files would have to go in the folder above WordPress. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-lite' ), array( 'status' => 400 ) );
+		}
+		// Plain permalinks put the issuer at the bare origin, so the files would
+		// take the shared paths other OAuth plugins answer (ticket 156).
+		if ( '' === trim( (string) wp_parse_url( (string) ( $source['issuer'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'plain_permalinks', __( 'Discovery files need pretty permalinks. Choose any structure other than Plain under Settings, Permalinks.', 'emcp-lite' ), array( 'status' => 400 ) );
+		}
+		return null;
 	}
 
 	/** Which document a relative path holds: the first part after .well-known/. */
@@ -334,25 +352,6 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 			return;
 		}
 		update_option( self::OPTION, array( 'issuer' => $issuer, 'files' => $files ), false );
-	}
-
-	/**
-	 * Why files cannot go at the origin root for these documents, or null.
-	 *
-	 * @param array $source Documents.
-	 */
-	private static function precondition( array $source ): ?WP_Error {
-		// Clients look for the files at the origin root; a WordPress that lives
-		// in a subfolder has no place to put them (#review, Lite #1).
-		if ( '' !== trim( (string) wp_parse_url( (string) ( $source['home'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
-			return new WP_Error( 'home_in_subfolder', __( 'This site lives in a subfolder of its domain, so discovery files would have to go in the folder above WordPress. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-lite' ), array( 'status' => 400 ) );
-		}
-		// Plain permalinks put the issuer at the bare origin, so the files would
-		// take the shared paths other OAuth plugins answer (ticket 156).
-		if ( '' === trim( (string) wp_parse_url( (string) ( $source['issuer'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
-			return new WP_Error( 'plain_permalinks', __( 'Discovery files need pretty permalinks. Choose any structure other than Plain under Settings, Permalinks.', 'emcp-lite' ), array( 'status' => 400 ) );
-		}
-		return null;
 	}
 
 	/**
