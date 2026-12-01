@@ -253,6 +253,16 @@ class EMCP_Tools_Schema_Compat {
 		return $out;
 	}
 
+	/**
+	 * Error data keys an agent may see: versions, ids and the names of missing or unknown fields.
+	 * An allowlist, so plugin error text, emails, captured output and row images stay out
+	 * (security review 2026-12-01).
+	 */
+	private static function shown_error_key( string $key ): bool {
+		return in_array( $key, array( 'version', 'current_version', 'expected_version', 'history_id', 'change_id', 'id', 'ids', 'missing', 'unknown', 'fields', 'field', 'tables', 'operation', 'retry_after', 'remaining', 'limit' ), true )
+			|| (bool) preg_match( '/^[a-z][a-z0-9_]*_ids?$/', $key );
+	}
+
 	/** Error data safe and short enough to show an agent: scalars and short lists of scalars. */
 	private static function error_details( $data ): array {
 		if ( ! is_array( $data ) ) {
@@ -260,7 +270,7 @@ class EMCP_Tools_Schema_Compat {
 		}
 		$out = array();
 		foreach ( $data as $key => $value ) {
-			if ( ! is_string( $key ) || 'status' === $key || preg_match( '/pass|secret|token|cookie|auth|nonce|salt|key$|before|after|row|raw|snapshot|data$/i', $key ) ) {
+			if ( ! is_string( $key ) || ! self::shown_error_key( $key ) ) {
 				continue;
 			}
 			if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_string( $value ) && strlen( $value ) <= 200 ) ) {

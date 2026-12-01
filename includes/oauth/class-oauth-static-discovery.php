@@ -207,9 +207,17 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 	}
 
+	/**
+	 * admin_init also runs for signed-out admin-ajax requests, so only an administrator's own
+	 * page load refreshes the files (security review 2026-12-01).
+	 */
+	public static function may_refresh_on_load(): bool {
+		return current_user_can( 'manage_options' ) && ! ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() );
+	}
+
 	/** Admin load: refresh when the stored issuer no longer matches (a cloned site, a constant). */
 	public static function refresh_if_stale(): void {
-		if ( self::owned() && class_exists( 'EMCP_Tools_OAuth_Metadata' ) && self::stale() ) {
+		if ( self::may_refresh_on_load() && self::owned() && class_exists( 'EMCP_Tools_OAuth_Metadata' ) && self::stale() ) {
 			self::refresh_quietly();
 		}
 	}
@@ -223,7 +231,12 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		$state = get_option( self::OPTION, array() );
 		$was   = is_array( $state ) ? (string) ( $state['issuer'] ?? '' ) : '';
 		$now   = (string) ( ( $source ?? self::live_source() )['issuer'] ?? '' );
-		return '' !== $was && $was !== $now;
+		// The scheme follows is_ssl() on an http home URL, which a forwarded header can flip.
+		return '' !== $was && self::without_scheme( $was ) !== self::without_scheme( $now );
+	}
+
+	private static function without_scheme( string $url ): string {
+		return (string) preg_replace( '#^https?://#i', '', $url );
 	}
 
 	/**
