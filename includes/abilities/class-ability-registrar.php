@@ -358,7 +358,9 @@ class EMCP_Tools_Ability_Registrar {
 		$database->register();
 		$this->ability_names = array_merge( $this->ability_names, $database->get_ability_names() );
 
-		// Security & Malware Scanner (read-only).
+		// Security & Malware Scanner (read-only). Registered even when a host malware scanner
+		// removed the malware audit (#216): the scanner then runs its other checks and reports
+		// the malware check unavailable (EMCP_Tools_Security_Scanner::malware_available()).
 		$security = new EMCP_Tools_Security_Abilities();
 		$security->register();
 		$this->ability_names = array_merge( $this->ability_names, $security->get_ability_names() );

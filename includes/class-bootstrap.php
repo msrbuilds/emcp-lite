@@ -410,7 +410,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/class-database-guard.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-database-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/security/class-security-finding.php';
-		require_once EMCP_TOOLS_DIR . 'includes/security/class-security-malware-audit.php';
+		self::load_malware_audit();
 		require_once EMCP_TOOLS_DIR . 'includes/security/class-security-integrity-audit.php';
 		require_once EMCP_TOOLS_DIR . 'includes/security/class-security-hardening-audit.php';
 		require_once EMCP_TOOLS_DIR . 'includes/security/class-security-software-audit.php';
@@ -431,6 +431,65 @@ class EMCP_Tools_Bootstrap {
 	 *
 	 * @since 2.1.0
 	 */
+	/**
+	 * Loads the malware audit, unless a host malware scanner removed or emptied it.
+	 *
+	 * The audit's rules describe webshells and decoder chains, so host scanners
+	 * (Imunify360, maldet, ClamAV) can quarantine, delete or empty this file even
+	 * with its signature tokens split (#100). A plain require_once of a deleted
+	 * file is a fatal error on every wp-admin and REST request (#216). When the
+	 * class is missing, the security scan runs its other checks, reports the malware
+	 * check unavailable, and an admin notice names the file.
+	 */
+	private static function load_malware_audit(): void {
+		if ( ! self::require_malware_audit( EMCP_TOOLS_DIR . 'includes/security/class-security-malware-audit.php' ) ) {
+			add_action( 'admin_notices', array( __CLASS__, 'malware_audit_missing_notice' ) );
+		}
+	}
+
+	/**
+	 * Requires the malware audit file when it is usable and reports whether the class
+	 * is declared. A scanner can also rewrite the file with a placeholder; a parse
+	 * error there is caught, so it costs only the malware check.
+	 *
+	 * @param string $file Absolute path to the file.
+	 * @return bool
+	 */
+	public static function require_malware_audit( string $file ): bool {
+		if ( self::malware_audit_file_usable( $file ) ) {
+			try {
+				require_once $file;
+			} catch ( \Throwable $e ) {
+				unset( $e );
+			}
+		}
+		return class_exists( 'EMCP_Tools_Security_Malware_Audit', false );
+	}
+
+	/**
+	 * Whether the malware audit file is still there with content (not deleted or zeroed).
+	 *
+	 * @param string $file Absolute path to the file.
+	 * @return bool
+	 */
+	public static function malware_audit_file_usable( string $file ): bool {
+		return is_readable( $file ) && filesize( $file ) > 0;
+	}
+
+	/**
+	 * Admin notice: the malware check is off because a host scanner removed the malware audit.
+	 */
+	public static function malware_audit_missing_notice(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning"><p>%s</p><p><code>%s</code></p></div>',
+			esc_html__( 'EMCP Lite: your host\'s malware scanner removed or emptied the file below. It belongs to the plugin\'s own security scanner, which lists malware signatures, so scanners can mistake it for malware. Everything else works, including the other security checks; only the malware check is off. To restore it, add the file to your scanner\'s ignore list (for example Imunify360 > Ignore List) and reinstall the plugin.', 'emcp-lite' ),
+			esc_html( 'wp-content/plugins/' . basename( untrailingslashit( EMCP_TOOLS_DIR ) ) . '/includes/security/class-security-malware-audit.php' )
+		);
+	}
+
 	private static function wire_hooks(): void {
 		EMCP_Tools_Management_Access::init();
 		EMCP_Tools_Attention::init();
