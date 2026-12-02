@@ -2,7 +2,7 @@
 
 Connect MCP-compatible AI clients to WordPress, with the EMCP dashboard, content and media tools, Elementor and Gutenberg support, per-tool controls, activity logs and change history.
 
-This is the separate Lite edition prepared for the WordPress.org directory. WordPress.org approval is pending. The original Free/Pro product remains at [msrbuilds/elementor-mcp](https://github.com/msrbuilds/elementor-mcp).
+This is the separate Lite edition for the WordPress.org directory, where it is listed as [EMCP Tools](https://wordpress.org/plugins/emcp-lite/). Install it from **Plugins → Add New** in wp-admin, or build it from this repository. The original Free/Pro product remains at [msrbuilds/elementor-mcp](https://github.com/msrbuilds/elementor-mcp).
 
 ## Features
 
