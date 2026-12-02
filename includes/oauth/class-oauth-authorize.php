@@ -227,7 +227,7 @@ class EMCP_Tools_OAuth_Authorize {
 
 		// KSES removes declarations, so the fixed doctype is printed on its own (standards mode).
 		echo "<!doctype html>\n";
-		echo wp_kses( self::render_consent( array_merge( $valid, array( 'client_name' => $client['client_name'] ) ) ), EMCP_Lite_Edition::allowed_html( 'document' ) );
+		echo wp_kses( self::render_consent( array_merge( $valid, array( 'client_name' => $client['client_name'], 'client_created' => (int) ( $client['created_at'] ?? 0 ) ) ) ), EMCP_Lite_Edition::allowed_html( 'document' ) );
 		exit;
 	}
 
@@ -425,6 +425,7 @@ class EMCP_Tools_OAuth_Authorize {
 				esc_html( $site )
 			) . '</h1>'
 			. '<p>' . esc_html__( 'It will connect as your WordPress account and can do anything you can through the MCP tools you have enabled.', 'emcp-lite' ) . '</p>'
+			. self::render_target( (string) ( $ctx['redirect_uri'] ?? '' ), (int) ( $ctx['client_created'] ?? 0 ) )
 			. '<div class="who">' . sprintf(
 				/* translators: 1: display name, 2: user login */
 				esc_html__( 'Signed in as %1$s (%2$s)', 'emcp-lite' ),
@@ -437,6 +438,44 @@ class EMCP_Tools_OAuth_Authorize {
 			. '<button class="deny" type="submit" name="action" value="deny">' . esc_html( $deny_label ) . '</button>'
 			. '<button class="approve" type="submit" name="action" value="approve">' . esc_html__( 'Approve', 'emcp-lite' ) . '</button>'
 			. '</div></form></div></div></body></html>';
+	}
+
+	/**
+	 * Where the sign-in code goes, and a warning for an app registered minutes ago
+	 * (security report 2026-12-02: the app chooses its own name, so the screen names the address).
+	 *
+	 * @param string $redirect_uri Validated redirect URI.
+	 * @param int    $created      When the app registered (unix time), 0 if unknown.
+	 * @return string Escaped HTML.
+	 */
+	private static function render_target( string $redirect_uri, int $created ): string {
+		$scheme = strtolower( (string) wp_parse_url( $redirect_uri, PHP_URL_SCHEME ) );
+		$host   = strtolower( (string) wp_parse_url( $redirect_uri, PHP_URL_HOST ) );
+		$port   = (int) wp_parse_url( $redirect_uri, PHP_URL_PORT );
+		if ( in_array( $scheme, array( 'http', 'https' ), true ) && EMCP_Tools_OAuth_Util::is_loopback_host( $host ) ) {
+			$where = sprintf(
+				/* translators: %s: local address such as 127.0.0.1:33418 */
+				esc_html__( 'After you approve, the sign-in code goes to an app on this computer (%s).', 'emcp-lite' ),
+				'<b>' . esc_html( $host . ( $port ? ':' . $port : '' ) ) . '</b>'
+			);
+		} elseif ( in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			$where = sprintf(
+				/* translators: %s: web address host */
+				esc_html__( 'After you approve, the sign-in code goes to %s.', 'emcp-lite' ),
+				'<b>' . esc_html( $host ) . '</b>'
+			);
+		} else {
+			$where = sprintf(
+				/* translators: %s: link scheme such as cursor:// */
+				esc_html__( 'After you approve, the sign-in code goes to the app on your device that opens %s links.', 'emcp-lite' ),
+				'<b>' . esc_html( $scheme . '://' ) . '</b>'
+			);
+		}
+		$html = '<p class="target">' . $where . ' ' . esc_html__( 'The app chose its own name, so check that this address belongs to the AI client you are connecting.', 'emcp-lite' ) . '</p>';
+		if ( $created > 0 && time() - $created < 15 * MINUTE_IN_SECONDS ) {
+			$html .= '<p class="warn">' . esc_html__( 'This app registered a few minutes ago. If you did not just start connecting an AI client yourself, choose Deny.', 'emcp-lite' ) . '</p>';
+		}
+		return $html;
 	}
 
 	// ---------------------------------------------------------------------

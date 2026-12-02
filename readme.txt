@@ -278,6 +278,9 @@ Not every change. History shows which entries support undo. An undo can be refus
 * Fixed: An AI client could be told its registration worked when it had not been saved. Registration now reads the new client back and answers with an error if it is missing. The Connection screen lists the last sign-in events under Connected apps, with a short client code and never a token.
 * Fixed: Saving a large Elementor page could run out of memory, because WordPress loaded a copy of the page from every revision while saving. A save also no longer reports failure when the page was stored but its History record could not be written.
 * Fixed: The WP Mail SMTP, LiteSpeed Cache, Wordfence, Custom Post Type UI, Pods and Redirection tools stopped at the next minor release of their plugin. They now accept the tested version and any later release in the same major series.
+* Security: Read tools check access to each post. Tools given a post id checked only that the user could edit posts, so an author could read another user's drafts, private posts and password-protected content; they now follow WordPress's own read rules, and list-posts and list-pages list only posts the user may read.
+* Security: A tool switched off on the Tools screen no longer runs through WordPress's own Abilities REST endpoint.
+* Security: The sign-in consent screen shows where the sign-in goes, warns that the app chose its own name, and warns when the app registered a few minutes earlier.
 * Security: Elementor writes by users without unfiltered_html are filtered the way Elementor filters them. EMCP Lite's direct save path skipped Elementor's own filter, so an editor could store scripts in an HTML widget.
 * Improved: When a tool call is refused, the AI client now sees its error code and short, safe details such as the version to retry with.
 
@@ -360,7 +363,7 @@ Six native plugin integrations with guarded writes and History recovery.
 
 = 1.0.15 =
 
-Fixes AI sign-in on hosts that answer /.well-known/ themselves and with security plugins that limit the REST API, and lowers memory use when saving large Elementor pages.
+Fixes AI sign-in on hosts that answer /.well-known/ themselves and with security plugins that limit the REST API, and lowers memory use when saving large Elementor pages. Includes security fixes: read tools check access to each post, and switched-off tools no longer run by any route.
 
 = 1.0.14 =
 
