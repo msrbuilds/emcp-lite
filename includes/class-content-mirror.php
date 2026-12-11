@@ -86,6 +86,30 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * Keeps web servers that read these files from serving the mirror: it can hold
+	 * private and draft pages (security report GHSA-8rqg). nginx ignores both files,
+	 * so the folder stays reachable there by its predictable path.
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param string $dir Mirror folder.
+	 */
+	public static function protect_dir( string $dir ): void {
+		$files = array(
+			'.htaccess'  => "# EMCP content mirror: never serve these files.\n"
+				. "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+				. "<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n",
+			'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<security>\n\t\t\t<authorization>\n\t\t\t\t<remove users=\"*\" roles=\"\" verbs=\"\" />\n\t\t\t\t<add accessType=\"Deny\" users=\"*\" />\n\t\t\t</authorization>\n\t\t</security>\n\t</system.webServer>\n\t<system.web>\n\t\t<authorization>\n\t\t\t<deny users=\"*\" />\n\t\t</authorization>\n\t</system.web>\n</configuration>\n",
+			'index.php'  => "<?php\n// Silence is golden.\n",
+		);
+		foreach ( $files as $name => $body ) {
+			if ( ! is_file( $dir . '/' . $name ) ) {
+				@file_put_contents( $dir . '/' . $name, $body ); // phpcs:ignore
+			}
+		}
+	}
+
+	/**
 	 * Export one post to the mirror.
 	 *
 	 * @param int $post_id Post ID.
@@ -125,6 +149,7 @@ class EMCP_Tools_Content_Mirror {
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'emcp-lite' ) );
 		}
+		self::protect_dir( $dir );
 		if ( ! is_file( $dir . '/.gitignore' ) ) {
 			// Do NOT ignore json — this dir is meant to be committed. Keep a README hint.
 			@file_put_contents( $dir . '/README.txt', "EMCP content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Security: Every tool now checks access to the post or term it names. Read-only tools need read access and every other tool edit access, including ids passed inside a tool's `arguments`. A negative `post_id` no longer slips past the read check added in 1.0.15.
+- Security: Switching EMCP off now also stops WordPress's own Abilities route (`/wp-json/wp-abilities/v1/abilities/emcp-tools/.../run`), which still ran EMCP's tools for anyone holding an administrator application password. Tools that ship switched off are now switched off on the first request after an install or update, not on the first admin page load.
+- Security: Set Post Terms, Create Post and Update Post need permission to assign terms in the taxonomy, and to create a new term in a hierarchical taxonomy such as categories, as WordPress itself requires.
+- Security: Export Content needs edit access to each page it exports (all pages: permission to edit other users' pages and posts), lists only pages you can edit, and its folder gets files that stop Apache and IIS serving it.
+- Security: Search Content no longer shows pages or templates you cannot read, Get Theme Template and Get Media check read access, and the OAuth challenge and host check match the MCP route without regard to case.
+
 ## 1.0.15
 
 - Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.
