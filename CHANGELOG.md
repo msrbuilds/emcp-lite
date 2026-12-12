@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.16
 
 - Improved: Fewer object cache writes per web request when History reads its state options (contributed by Ben van Klinken in [#222](https://github.com/msrbuilds/elementor-mcp/pull/222)). Long-running WP-CLI MCP servers still clear WordPress's whole list of missing options.
 - Fixed: The read-only query timeout no longer logs an "Unknown system variable" database error on MySQL, which error trackers such as Sentry reported (contributed by Ben van Klinken in [#221](https://github.com/msrbuilds/elementor-mcp/pull/221)).

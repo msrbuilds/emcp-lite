@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,6 +271,16 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.16 =
+
+* Security: Every tool checks access to the post or term it names, including ids inside a tool's arguments: read access for read tools, edit access for writes. A negative post id no longer slips past the read check.
+* Security: Switching EMCP off also stops WordPress's own Abilities route for EMCP's tools, and tools that ship switched off are switched off on the first request after an update, not on the first admin page load.
+* Security: Setting terms needs the taxonomy's permissions; creating a category needs permission to manage categories, as WordPress itself requires.
+* Security: Export Content needs edit access to the pages it exports, and its folder gets files that stop Apache and IIS serving it.
+* Security: Search Content, Get Theme Template and Get Media check read access.
+* Improved: Fewer object cache writes per web request when History reads its state (contributed in #222).
+* Fixed: The read-only query timeout no longer logs a database error on MySQL (contributed in #221).
+
 = 1.0.15 =
 
 * Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.
@@ -362,6 +372,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.16 =
+
+Security fixes: every tool checks access to the post or term it names, switching EMCP off stops every route, and creating terms and exporting content follow WordPress's permissions.
 
 = 1.0.15 =
 
