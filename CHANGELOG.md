@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improved: Fewer object cache writes per web request when History reads its state options (contributed by Ben van Klinken in [#222](https://github.com/msrbuilds/elementor-mcp/pull/222)). Long-running WP-CLI MCP servers still clear WordPress's whole list of missing options.
+- Fixed: The read-only query timeout no longer logs an "Unknown system variable" database error on MySQL, which error trackers such as Sentry reported (contributed by Ben van Klinken in [#221](https://github.com/msrbuilds/elementor-mcp/pull/221)).
 - Security: Every tool now checks access to the post or term it names. Read-only tools need read access and every other tool edit access, including ids passed inside a tool's `arguments`. A negative `post_id` no longer slips past the read check added in 1.0.15.
 - Security: Switching EMCP off now also stops WordPress's own Abilities route (`/wp-json/wp-abilities/v1/abilities/emcp-tools/.../run`), which still ran EMCP's tools for anyone holding an administrator application password. Tools that ship switched off are now switched off on the first request after an install or update, not on the first admin page load.
 - Security: Set Post Terms, Create Post and Update Post need permission to assign terms in the taxonomy, and to create a new term in a hierarchical taxonomy such as categories, as WordPress itself requires.
