@@ -399,6 +399,33 @@ export function ToolsScreen( { data: initialData } ) {
 					</div>
 				</Card>
 
+				<Card>
+					<div className="eui-tools__mode">
+						<Toggle
+							checked={ values.passthrough }
+							onChange={ ( v ) => setValue( 'passthrough', v ) }
+							label={ __(
+								"Include other plugins' MCP tools",
+								'emcp-lite'
+							) }
+							hideLabel
+						/>
+						<div>
+							<p className="eui-tools__mode-title">
+								{ __(
+									"Include other plugins' MCP tools",
+									'emcp-lite'
+								) }
+							</p>
+							<p className="eui-tools__mode-desc">
+								{ __(
+									"Adds the tools other plugins mark for MCP clients, such as FluentCart, to this connection. Each runs with its plugin's own permission checks. Switch single ones off on the Plugins tab.",
+									'emcp-lite'
+								) }
+							</p>
+						</div>
+					</div>
+				</Card>
 			</div>
 
 			<Card className="eui-tools__toolbar">

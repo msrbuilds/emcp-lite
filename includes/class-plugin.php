@@ -190,7 +190,7 @@ class EMCP_Tools_Plugin {
 	 * Refuses the core Abilities REST routes for EMCP's tools while the server is
 	 * switched off. Hooked on `rest_request_before_callbacks`.
 	 *
-	 * @since 3.23.1
+	 * @since 1.0.16
 	 *
 	 * @param mixed $response Response so far.
 	 * @param mixed $handler  Route handler.
@@ -216,7 +216,7 @@ class EMCP_Tools_Plugin {
 	 * Whether a REST route is a core Abilities route for one of EMCP's tools.
 	 * WordPress matches routes without regard to case, so this does too.
 	 *
-	 * @since 3.23.1
+	 * @since 1.0.16
 	 *
 	 * @param string $route Request route.
 	 * @param string $name  The route's `name` parameter.
@@ -238,7 +238,7 @@ class EMCP_Tools_Plugin {
 	 * tool that ships off ran through REST or MCP until an admin page loaded
 	 * (security report GHSA-x539). Checked once per plugin version.
 	 *
-	 * @since 3.23.1
+	 * @since 1.0.16
 	 */
 	public static function ensure_tool_defaults(): void {
 		static $done = false;
@@ -308,6 +308,11 @@ class EMCP_Tools_Plugin {
 	 * @since 1.0.0
 	 */
 	public function register_abilities(): void {
+		// Another plugin's REST call (Elementor's own MCP server starts the registry
+		// on every one) needs none of EMCP's abilities (1.0.16).
+		if ( class_exists( 'EMCP_Tools_Request_Scope' ) && EMCP_Tools_Request_Scope::skips_abilities() ) {
+			return;
+		}
 		// The ~80 ability classes are deferred off the boot path (memory); ensure
 		// they're loaded before the registrar instantiates them. Idempotent, and
 		// a no-op when boot() already loaded the surface for this request.
@@ -360,6 +365,12 @@ class EMCP_Tools_Plugin {
 			return;
 		}
 
+		// A REST call for another route (Elementor, core, any plugin) never reaches
+		// the server, and creating it registers every ability: skip it (1.0.16).
+		if ( class_exists( 'EMCP_Tools_Request_Scope' ) && EMCP_Tools_Request_Scope::skips_mcp_server() ) {
+			return;
+		}
+
 		// The default adapter server is optional (Elementor 4.3.3 disables it
 		// while its own MCP is off). Initialize our abilities independently so
 		// the endpoint does not silently disappear on a fresh REST request.
@@ -384,6 +395,10 @@ class EMCP_Tools_Plugin {
 					$tools[] = $emcp_core_ability;
 				}
 			}
+
+			// Other plugins' abilities marked for MCP clients, when the Tools
+			// screen setting is on (off by default; issue #224).
+			$tools = array_merge( $tools, self::passthrough_names( $tools ) );
 		}
 
 		$mcp_adapter->create_server(
@@ -404,6 +419,22 @@ class EMCP_Tools_Plugin {
 				? array( 'EMCP_Tools_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
+	}
+
+	/**
+	 * Other plugins' MCP abilities to add to a tool list (none while the
+	 * "Include other plugins' MCP tools" setting is off).
+	 *
+	 * @since 1.0.16
+	 *
+	 * @param string[] $taken Ability names already on the list.
+	 * @return string[]
+	 */
+	public static function passthrough_names( array $taken ): array {
+		if ( ! class_exists( 'EMCP_Tools_MCP_Passthrough' ) ) {
+			require_once __DIR__ . '/class-mcp-passthrough.php';
+		}
+		return EMCP_Tools_MCP_Passthrough::names( $taken );
 	}
 
 	/**

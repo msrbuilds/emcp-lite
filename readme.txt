@@ -273,6 +273,9 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 = 1.0.16 =
 
+* New: "Include other plugins' MCP tools" under Tools adds the abilities other plugins mark for MCP clients (such as FluentCart or WooCommerce) to EMCP's connection. Off by default; single tools can be switched off on the Plugins tab (#224).
+* Improved: Other plugins' REST requests, such as the Elementor editor's, no longer load EMCP's tools, which could hit a shared host's process limit.
+* Improved: EMCP Cloud shows the site's current name after the site is renamed.
 * Security: Every tool checks access to the post or term it names, including ids inside a tool's arguments: read access for read tools, edit access for writes. A negative post id no longer slips past the read check.
 * Security: Switching EMCP off also stops WordPress's own Abilities route for EMCP's tools, and tools that ship switched off are switched off on the first request after an update, not on the first admin page load.
 * Security: Setting terms needs the taxonomy's permissions; creating a category needs permission to manage categories, as WordPress itself requires.
@@ -375,7 +378,7 @@ Six native plugin integrations with guarded writes and History recovery.
 
 = 1.0.16 =
 
-Security fixes: every tool checks access to the post or term it names, switching EMCP off stops every route, and creating terms and exporting content follow WordPress's permissions.
+Security fixes: every tool checks access to the post or term it names, switching EMCP off stops every route, and creating terms and exporting content follow WordPress's permissions. Also: other plugins' MCP tools on EMCP's connection, and lighter REST requests.
 
 = 1.0.15 =
 

@@ -43,15 +43,17 @@ function emcp_lite_start() {
 
 register_deactivation_hook( __FILE__, 'emcp_lite_deactivate' );
 
-/** Stop the Cloud renewal check; it is scheduled again on the next load. */
+/** Stop the Cloud renewal and site name checks; they are scheduled again on the next load. */
 function emcp_lite_deactivate( $network_wide = false ) {
 	if ( ! is_multisite() || ! $network_wide ) {
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_keepalive' );
+		wp_clear_scheduled_hook( 'emcp_tools_cloud_site_name' );
 		return;
 	}
 	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
 		switch_to_blog( (int) $site_id );
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_keepalive' );
+		wp_clear_scheduled_hook( 'emcp_tools_cloud_site_name' );
 		restore_current_blog();
 	}
 }

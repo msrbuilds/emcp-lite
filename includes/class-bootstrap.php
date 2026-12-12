@@ -66,19 +66,25 @@ class EMCP_Tools_Bootstrap {
 
 	/**
 	 * Whether this request needs the MCP tool surface loaded up front: the admin,
-	 * a REST request (the MCP endpoint + the plugin's own routes live there),
-	 * WP-CLI (the mcp-adapter stdio bridge + our CLI tools), or cron (background
-	 * jobs / library refresh). A plain front-end page view needs none of it.
+	 * a REST request for EMCP's own routes, the MCP routes, the Abilities API or a
+	 * batch (EMCP_Tools_Request_Scope), WP-CLI (the mcp-adapter stdio bridge + our
+	 * CLI tools), or cron (background jobs / library refresh). A front-end page
+	 * view, or another plugin's REST call, needs none of it; the abilities still
+	 * register on demand if anything asks the registry.
 	 *
 	 * @since 3.12.2
+	 * @since 1.0.16 REST requests for other routes no longer load it.
 	 *
 	 * @return bool
 	 */
 	public static function needs_mcp_surface(): bool {
+		if ( ! class_exists( 'EMCP_Tools_Request_Scope' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-request-scope.php';
+		}
 		return is_admin()
 			|| ( defined( 'WP_CLI' ) && WP_CLI )
 			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
-			|| self::is_rest_request();
+			|| ( self::is_rest_request() && EMCP_Tools_Request_Scope::route_needs_surface( EMCP_Tools_Request_Scope::current_route() ) );
 	}
 
 	/**
@@ -153,6 +159,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-http.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-connect.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-client.php';
+		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-site-name.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-gateway-credential.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-sync.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-settings-sync.php';

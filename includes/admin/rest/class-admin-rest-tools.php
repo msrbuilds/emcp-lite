@@ -26,6 +26,7 @@ final class EMCP_Tools_Admin_REST_Tools extends EMCP_Tools_Admin_REST_Controller
 						'enable'          => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
 						'disable'         => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
 						'dispatcher_mode' => array( 'type' => 'boolean' ),
+						'mcp_passthrough' => array( 'type' => 'boolean' ),
 					),
 				),
 			)
@@ -71,13 +72,16 @@ final class EMCP_Tools_Admin_REST_Tools extends EMCP_Tools_Admin_REST_Controller
 			(array) get_option( EMCP_Tools_Admin::OPTION_DISABLED_TOOLS, array() ),
 			$slugs( $request->get_param( 'enable' ) ),
 			$slugs( $request->get_param( 'disable' ) ),
-			$admin->get_all_tool_slugs(),
+			array_merge( $admin->get_all_tool_slugs(), EMCP_Tools_Admin_Tools_Data::passthrough_slugs() ),
 			$data->enableable_slugs()
 		);
 		update_option( EMCP_Tools_Admin::OPTION_DISABLED_TOOLS, $result['disabled'] );
 
 		if ( null !== $request->get_param( 'dispatcher_mode' ) ) {
 			update_option( 'emcp_tools_dispatcher_mode', rest_sanitize_boolean( $request->get_param( 'dispatcher_mode' ) ) ? '1' : '0' );
+		}
+		if ( null !== $request->get_param( 'mcp_passthrough' ) ) {
+			update_option( 'emcp_tools_mcp_passthrough', rest_sanitize_boolean( $request->get_param( 'mcp_passthrough' ) ) ? '1' : '0' );
 		}
 		delete_transient( 'emcp_tools_nav_counts' );
 		if ( class_exists( 'EMCP_Tools_Attention' ) ) {
