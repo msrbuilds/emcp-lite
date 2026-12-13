@@ -42,8 +42,8 @@ final class EMCP_Tools_Admin_Frame {
 	/**
 	 * Announcements for the promo bar, in display order.
 	 *
-	 * During the Black Friday sale a sale slide leads and replaces the Pro and
-	 * lifetime deal slides, unless the user dismissed the sale notice.
+	 * During the Black Friday sale a sale slide leads and replaces the Pro
+	 * slide, unless the user dismissed the sale notice.
 	 *
 	 * @param int|null $now            Unix time; defaults to now.
 	 * @param bool     $sale_dismissed The user dismissed the sale notice.
@@ -84,15 +84,6 @@ final class EMCP_Tools_Admin_Frame {
 				'title' => __( 'Upgrade to EMCP Pro.', 'emcp-lite' ),
 				'text'  => __( 'Unlock AI Chat, the Widget and Block Builder, Templates, Skills and scheduled backups.', 'emcp-lite' ),
 				'cta'   => __( 'Upgrade to Pro', 'emcp-lite' ),
-				'url'   => $upgrade,
-			);
-			$list[]  = array(
-				'key'   => 'ltd',
-				'badge' => __( 'Limited', 'emcp-lite' ),
-				'icon'  => 'sparkles',
-				'title' => __( 'Lifetime deal ends soon.', 'emcp-lite' ),
-				'text'  => __( 'Pay once and own EMCP Pro forever. This lifetime deal is going away for good.', 'emcp-lite' ),
-				'cta'   => __( 'Get the LTD', 'emcp-lite' ),
 				'url'   => $upgrade,
 			);
 		}
