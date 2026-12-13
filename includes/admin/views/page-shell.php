@@ -46,6 +46,9 @@ $emcp_collapsed = EMCP_Tools_Admin_Frame::sidebar_collapsed(
 				<?php elseif ( null !== $emcp_screen ) : ?>
 					<?php
 					echo wp_kses( EMCP_Tools_Admin_Frame::screen_container( $emcp_screen ), EMCP_Lite_Edition::allowed_html() );
+					?>
+					<noscript><div class="eui-notice eui-notice--warning"><?php esc_html_e( 'This screen needs JavaScript. Turn it on in your browser and reload.', 'emcp-lite' ); ?></div></noscript>
+					<?php
 					$emcp_fallback_js = EMCP_Tools_Admin_Frame::fallback_script();
 					if ( '' !== $emcp_fallback_js ) {
 						wp_print_inline_script_tag( $emcp_fallback_js );

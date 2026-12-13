@@ -319,6 +319,10 @@ final class EMCP_Tools_Admin_Frame {
 
 	/**
 	 * The React mount point with its server-rendered fallback (spec 5.2 layer 1).
+	 * It goes through wp_kses(), so it holds no <noscript>: WordPress 7.2's kses
+	 * drops that element and everything after it, which removed the mount point
+	 * and left every screen on "This screen didn't load". The shell prints the
+	 * no-JavaScript notice itself.
 	 *
 	 * @param string $screen_id Screen id.
 	 */
@@ -334,7 +338,6 @@ final class EMCP_Tools_Admin_Frame {
 			. '<button type="button" class="eui-btn eui-btn--primary eui-btn--md" data-emcp-reload>' . esc_html__( 'Reload', 'emcp-lite' ) . '</button>'
 			. '<button type="button" class="eui-btn eui-btn--secondary eui-btn--md" data-emcp-copy>' . esc_html__( 'Copy details', 'emcp-lite' ) . '</button>'
 			. '</div></div>'
-			. '<noscript><div class="eui-notice eui-notice--warning">' . esc_html__( 'This screen needs JavaScript. Turn it on in your browser and reload.', 'emcp-lite' ) . '</div></noscript>'
 			. '</div><div data-emcp-root></div></div>';
 	}
 

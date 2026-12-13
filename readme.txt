@@ -273,6 +273,7 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 = 1.0.16 =
 
+* Fixed: Every admin screen showed "This screen didn't load" on WordPress 7.2.
 * New: "Include other plugins' MCP tools" under Tools adds the abilities other plugins mark for MCP clients (such as FluentCart or WooCommerce) to EMCP's connection. Off by default; single tools can be switched off on the Plugins tab (#224).
 * Improved: Other plugins' REST requests, such as the Elementor editor's, no longer load EMCP's tools, which could hit a shared host's process limit.
 * Improved: EMCP Cloud shows the site's current name after the site is renamed.
@@ -378,7 +379,7 @@ Six native plugin integrations with guarded writes and History recovery.
 
 = 1.0.16 =
 
-Security fixes: every tool checks access to the post or term it names, switching EMCP off stops every route, and creating terms and exporting content follow WordPress's permissions. Also: other plugins' MCP tools on EMCP's connection, and lighter REST requests.
+Fixes admin screens not loading on WordPress 7.2. Security: every tool checks access to the post or term it names, and switching EMCP off stops every route. Also: other plugins' MCP tools on EMCP's connection, and lighter REST requests.
 
 = 1.0.15 =
 
