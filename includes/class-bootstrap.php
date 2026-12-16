@@ -619,9 +619,9 @@ class EMCP_Tools_Bootstrap {
 		self::require_admin_classes();
 		require_once EMCP_TOOLS_DIR . 'includes/admin/class-mcpb-builder.php';
 
-		// Black Friday 2026 sale notice, on EMCP Lite screens only (ends December 1).
-		require_once EMCP_TOOLS_DIR . 'includes/admin/class-sale-notice.php';
-		( new EMCP_Tools_Sale_Notice() )->init();
+		// Winter Sale 2026 strip, on EMCP Lite screens only (ends December 31).
+		require_once EMCP_TOOLS_DIR . 'includes/admin/class-sale-banner.php';
+		( new EMCP_Tools_Sale_Banner() )->init();
 	}
 
 	/**

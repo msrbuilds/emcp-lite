@@ -3,6 +3,7 @@
 ## 1.0.17
 
 - Fixed: Update Post scheduled drafts went live at once. WordPress resets a draft's date to now when an update does not say the date was edited, so `status: "future"` published the post immediately and the tool still answered "future". Create Post and Update Post now send the date with its GMT time and mark it as edited, `status: "future"` needs a date in the future (given, or already stored on the post) and is refused otherwise, a date without a time means midnight, a date with its own time zone (`Z`, `+01:00`) is converted to site time, an unreadable date is refused, and both tools report the status WordPress actually saved.
+- Changed: A Winter Sale strip (40% off EMCP Pro and Cloud) replaces the Black Friday notice, which is over. It shows only on EMCP Lite pages, makes no remote requests, can be dismissed, and is gone after December 31, 2026.
 
 ## 1.0.16
 

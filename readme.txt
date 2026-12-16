@@ -275,6 +275,7 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 * Fixed: Update Post no longer publishes a draft at once when asked to schedule it. Scheduling needs a date in the future, and dates with a time zone are converted to the site's time.
 * Improved: Create Post and Update Post report the status WordPress actually saved.
+* Changed: A Winter Sale strip (40% off EMCP Pro and Cloud) replaces the Black Friday notice, which is over. It shows only on EMCP Lite pages, makes no remote requests, can be dismissed, and is gone after December 31, 2026.
 
 = 1.0.16 =
 
