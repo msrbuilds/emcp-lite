@@ -54,7 +54,7 @@ class EMCP_Tools_Sale_Banner {
 	public function enqueue_on_own_screens(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing.
 		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( 0 === strpos( $page, 'emcp-lite' ) && self::should_show() ) {
+		if ( 0 === strpos( $page, 'emcp-tools' ) && self::should_show() ) {
 			self::enqueue_assets();
 		}
 	}
