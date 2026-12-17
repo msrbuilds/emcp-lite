@@ -447,6 +447,18 @@ class EMCP_Tools_Data {
 			}
 		}
 
+		if ( ! $needs_fallback && 'builder' !== get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
+			// Elementor's Document::save() never sets the builder flag (only
+			// opening the editor does), so a classic page that received Elementor
+			// data here kept rendering as a classic page (#187).
+			if ( method_exists( $document, 'set_is_built_with_elementor' ) ) {
+				$document->set_is_built_with_elementor( true );
+			}
+			if ( 'builder' !== get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
+				update_post_meta( $post_id, '_elementor_edit_mode', 'builder' );
+			}
+		}
+
 		if ( $needs_fallback ) {
 			// Fallback: direct meta write for non-browser contexts (CLI, REST proxy)
 			// and for the silent-drop case above.
