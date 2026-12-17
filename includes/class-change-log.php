@@ -1248,12 +1248,10 @@ class EMCP_Tools_Change_Log {
 				return new WP_Error( 'rollback_failed', __( 'The restored metadata did not match the snapshot.', 'emcp-lite' ) );
 			}
 			if ( '_elementor_page_settings' === $key ) {
+				// Elementor builds the stylesheet again on the next page view; cached copies of
+				// the page link to the old file until then (#223).
 				delete_post_meta( $post_id, '_elementor_css' );
 				delete_post_meta( $post_id, '_elementor_element_cache' );
-				if ( class_exists( '\\Elementor\\Core\\Files\\CSS\\Post' ) ) {
-					$css = new \Elementor\Core\Files\CSS\Post( $post_id );
-					$css->delete();
-				}
 			}
 		}
 		foreach ( (array) ( $before['terms'] ?? array() ) as $tax => $ids ) {

@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Every save below consults the editor sync bridge; load it with the data layer.
 require_once __DIR__ . '/class-elementor-editor-sync.php';
+require_once __DIR__ . '/class-elementor-cache.php';
 require_once __DIR__ . '/class-revision-meta-guard.php';
 require_once __DIR__ . '/class-elementor-kses.php';
 
@@ -319,7 +320,9 @@ class EMCP_Tools_Data {
 	 */
 	public function save_page_data( int $post_id, array $data ) {
 		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $data ) {
-			return $this->save_page_data_unguarded( $post_id, $data );
+			return EMCP_Tools_Elementor_Cache::keep_stylesheet( $post_id, function () use ( $post_id, $data ) {
+				return $this->save_page_data_unguarded( $post_id, $data );
+			} );
 		} );
 	}
 
@@ -465,20 +468,15 @@ class EMCP_Tools_Data {
 				update_post_meta( $post_id, '_elementor_version', ELEMENTOR_VERSION );
 			}
 
-			// Invalidate Elementor CSS cache so it regenerates on next page view.
-			delete_post_meta( $post_id, '_elementor_css' );
+			// Without this marker Elementor builds the stylesheet on the next page view. The old
+			// file stays until then: cached copies of the page link to it (#223).
+			delete_post_meta( $post_id, EMCP_Tools_Elementor_Cache::CSS_MARKER );
 
 			// Invalidate Elementor 4.2's rendered-element cache — the update above
 			// fires the meta hook that clears it, but do it explicitly too so a
 			// re-save of identical data (which skips the hook) still refreshes a
 			// stale/empty cached render. See init() + issue #111.
 			delete_post_meta( $post_id, self::ELEMENT_CACHE_META );
-
-			$upload_dir = wp_get_upload_dir();
-			$css_path   = $upload_dir['basedir'] . '/elementor/css/post-' . $post_id . '.css';
-			if ( file_exists( $css_path ) ) {
-				wp_delete_file( $css_path );
-			}
 		}
 
 		// Record the edit to the unified change ledger (skipped during rollback).
@@ -535,7 +533,9 @@ class EMCP_Tools_Data {
 	 */
 	public function save_page_settings( int $post_id, array $settings ) {
 		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $settings ) {
-			return $this->save_page_settings_unguarded( $post_id, $settings );
+			return EMCP_Tools_Elementor_Cache::keep_stylesheet( $post_id, function () use ( $post_id, $settings ) {
+				return $this->save_page_settings_unguarded( $post_id, $settings );
+			} );
 		} );
 	}
 
