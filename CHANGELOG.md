@@ -5,7 +5,7 @@
 - Fixed: A staging copy could use, and disconnect, the original site's EMCP Cloud connection. Staging tools rewrite the site address everywhere, also in the note EMCP uses to recognise a copy. Such a copy is now recognised at once, its Cloud requests are paused, and it offers "Connect as a separate site".
 - Fixed: Disconnecting from EMCP Cloud did not hold when the page was refreshed before Cloud had answered.
 - Fixed: "Connect as a separate site" looked as if nothing happened. The question now says what will happen, and afterwards the Cloud tab opens with a message and the Connect button.
-- Fixed: Switching Gateway access off said it worked when the credential was in use and stayed on.
+- Fixed: Switching Gateway access off, or disconnecting, said it worked when the Gateway's sign-in was in use and stayed on the site.
 
 ## 1.0.17
 
