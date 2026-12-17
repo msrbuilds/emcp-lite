@@ -18,6 +18,7 @@ function PostForm( {
 	children,
 	fields = {},
 	confirmText = '',
+	confirmMessage,
 	confirmLabel = __( 'Pull', 'emcp-lite' ),
 } ) {
 	const confirm = useConfirm();
@@ -30,6 +31,7 @@ function PostForm( {
 		if (
 			await confirm( {
 				title: confirmText,
+				message: confirmMessage,
 				confirmLabel,
 				tone: 'danger',
 			} )
@@ -129,6 +131,7 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 	const [ gateway, setGateway ] = useState( false );
 	// Set while a gateway change is on its way to admin-post.
 	const [ pending, setPending ] = useState( null );
+	const [ leaving, setLeaving ] = useState( false );
 	const c = data.cloud;
 	if ( ! c ) {
 		return (
@@ -174,6 +177,7 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 				tone: 'danger',
 			} )
 		) {
+			setLeaving( true );
 			navigate( c.disconnectUrl );
 		}
 	};
@@ -260,7 +264,11 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 				{ c.connected && (
 					<div className="eui-conn__account-row">
 						<Account c={ c } adminPostUrl={ data.adminPostUrl } />
-						<Button size="sm" onClick={ disconnect }>
+						<Button
+							size="sm"
+							onClick={ disconnect }
+							loading={ leaving }
+						>
 							{ __( 'Disconnect', 'emcp-lite' ) }
 						</Button>
 					</div>
@@ -319,6 +327,10 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 							'Give this installation a separate Cloud identity?',
 							'emcp-lite'
 						) }
+						confirmMessage={ __(
+							'This site forgets the Cloud connection it was copied with and gets an identity of its own. The original site stays connected, and nothing in your Cloud account is deleted. Next, choose Connect to EMCP Cloud here: this site then counts toward your site allowance.',
+							'emcp-lite'
+						) }
 						confirmLabel={ __( 'Separate site', 'emcp-lite' ) }
 					>
 						<Button type="submit">
@@ -356,6 +368,10 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 									nonce={ c.sync.nonce }
 									confirmText={ __(
 										"Pull settings and overwrite this site's settings?",
+										'emcp-lite'
+									) }
+									confirmMessage={ __(
+										'The tool toggles, active modules, compact tool mode and behaviour preferences saved in EMCP Cloud replace the ones on this site.',
 										'emcp-lite'
 									) }
 								>

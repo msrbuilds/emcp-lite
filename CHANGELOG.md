@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.18 - Unreleased
+
+- Fixed: A staging copy could use, and disconnect, the original site's EMCP Cloud connection. Staging tools rewrite the site address everywhere, also in the note EMCP uses to recognise a copy. Such a copy is now recognised at once, its Cloud requests are paused, and it offers "Connect as a separate site".
+- Fixed: Disconnecting from EMCP Cloud did not hold when the page was refreshed before Cloud had answered.
+- Fixed: "Connect as a separate site" looked as if nothing happened. The question now says what will happen, and afterwards the Cloud tab opens with a message and the Connect button.
+- Fixed: Switching Gateway access off said it worked when the credential was in use and stayed on.
+
 ## 1.0.17
 
 - Fixed: Update Post scheduled drafts went live at once. WordPress resets a draft's date to now when an update does not say the date was edited, so `status: "future"` published the post immediately and the tool still answered "future". Create Post and Update Post now send the date with its GMT time and mark it as edited, `status: "future"` needs a date in the future (given, or already stored on the post) and is refused otherwise, a date without a time means midnight, a date with its own time zone (`Z`, `+01:00`) is converted to site time, an unreadable date is refused, and both tools report the status WordPress actually saved.
