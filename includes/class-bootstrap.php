@@ -22,6 +22,217 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EMCP_Tools_Bootstrap {
 
 	/**
+	 * Files every request may use, in load order: bases before the classes that extend
+	 * them. Admin, MCP, WP-CLI and cron requests require them all; on other requests
+	 * a class loads when something uses it, through includes/class-map.php (see
+	 * EMCP_Tools_Autoloader). These files only declare classes. After a change run
+	 * `php tests/support/build-class-map.php`.
+	 */
+	private const RUNTIME_FILES = array(
+		'includes/class-page-builders.php',
+		// Schema compatibility + the emcp_tools_register_ability() entry point
+		// must load before any ability group registers.
+		'includes/class-schema-compat.php',
+		'includes/class-id-generator.php',
+		'includes/class-url-guard.php',
+		'includes/class-frontend-page-fetcher.php',
+		'includes/class-post-authorization.php',
+		'includes/class-context-sections.php',
+		'includes/class-site-context.php',
+		'includes/class-elementor-data.php',
+		'includes/class-element-factory.php',
+		'includes/schemas/class-control-mapper.php',
+		'includes/schemas/class-schema-generator.php',
+		'includes/validators/class-element-validator.php',
+		'includes/validators/class-settings-validator.php',
+		'includes/validators/class-widget-setting-keys.php',
+		'includes/class-secret.php',
+		'includes/oauth/class-oauth-util.php',
+		'includes/cloud/class-cloud.php',
+		'includes/cloud/class-cloud-http.php',
+		'includes/cloud/class-cloud-connect.php',
+		'includes/cloud/class-cloud-client.php',
+		'includes/cloud/class-cloud-site-name.php',
+		'includes/cloud/class-gateway-credential.php',
+		'includes/cloud/class-cloud-sync.php',
+		'includes/cloud/class-settings-sync.php',
+		'includes/oauth/class-oauth-store.php',
+		'includes/oauth/class-oauth-events.php',
+		'includes/oauth/class-oauth-metadata.php',
+		'includes/oauth/class-oauth-clients.php',
+		'includes/oauth/class-oauth-authorize.php',
+		'includes/oauth/class-oauth-token.php',
+		'includes/oauth/class-oauth-bearer.php',
+		'includes/oauth/class-oauth-rest-exemption.php',
+		'includes/oauth/class-oauth-static-discovery.php',
+		'includes/oauth/class-oauth-server.php',
+		'includes/class-change-log.php',
+		'includes/class-lease.php',
+		// Opt-in, data sharing and deactivation feedback (Lite 1.0.14).
+		'includes/optin/class-optin-state.php',
+		'includes/optin/class-optin-inventory.php',
+		'includes/optin/class-optin-client.php',
+		'includes/optin/class-optin-maintenance.php',
+		'includes/optin/class-optin-proof.php',
+		'includes/optin/class-optin-screen.php',
+		'includes/optin/class-data-sharing-screen.php',
+		'includes/optin/class-deactivation-feedback.php',
+		'includes/class-query-capture.php',
+		'includes/class-version-gate.php',
+		'includes/abilities/redirection/class-redirection-api.php',
+		'includes/abilities/redirection/class-redirection-writer.php',
+		'includes/abilities/redirection/class-redirection-integration.php',
+		'includes/abilities/cptui/class-cptui-api.php',
+		'includes/abilities/cptui/class-cptui-writer.php',
+		'includes/abilities/cptui/class-cptui-integration.php',
+		'includes/abilities/wordfence/class-wordfence-api.php',
+		'includes/abilities/wordfence/class-wordfence-integration.php',
+		'includes/abilities/litespeed/class-litespeed-api.php',
+		'includes/abilities/litespeed/class-litespeed-integration.php',
+		'includes/abilities/wp-mail-smtp/class-wp-mail-smtp-api.php',
+		'includes/abilities/wp-mail-smtp/class-wp-mail-smtp-integration.php',
+		'includes/abilities/pods/class-pods-api.php',
+		'includes/abilities/pods/class-pods-writer.php',
+		'includes/abilities/pods/class-pods-integration.php',
+		'includes/class-management-policy.php',
+		'includes/class-management-access.php',
+		'includes/class-mcp-request-log.php',
+		'includes/class-activity-stats.php',
+		'includes/attention/interface-attention-check.php',
+		'includes/attention/class-attention.php',
+		'includes/attention/class-attention-checks.php',
+		'includes/class-connection-setup.php',
+		'includes/class-connection-first-call.php',
+		'includes/class-request-context.php',
+		'includes/class-mcp-log-recorder.php',
+		'includes/admin/rest/class-admin-rest-controller.php',
+		'includes/admin/class-admin-frame.php',
+		'includes/admin/rest/class-admin-rest-frame.php',
+		'includes/admin/data/class-admin-tools-data.php',
+		'includes/admin/rest/class-admin-rest-tools.php',
+		'includes/admin/data/class-admin-builders-data.php',
+		'includes/admin/rest/class-admin-rest-builders.php',
+		'includes/admin/data/class-admin-modules-data.php',
+		'includes/admin/rest/class-admin-rest-modules.php',
+		'includes/admin/data/class-admin-connection-data.php',
+		'includes/admin/rest/class-admin-rest-connection.php',
+		'includes/admin/data/class-admin-library-list.php',
+		'includes/admin/data/class-admin-prompts-data.php',
+		'includes/admin/rest/class-admin-rest-prompts.php',
+		'includes/admin/rest/class-admin-rest-palette.php',
+		'includes/admin/data/class-admin-context-data.php',
+		'includes/admin/rest/class-admin-rest-context.php',
+		'includes/admin/data/class-admin-history-data.php',
+		'includes/admin/data/class-admin-dashboard-data.php',
+		'includes/admin/rest/class-admin-rest-history.php',
+		'includes/admin/data/class-admin-redirects-data.php',
+		'includes/admin/rest/class-admin-rest-redirects.php',
+		'includes/admin/data/class-admin-log-data.php',
+		'includes/admin/rest/class-admin-rest-log.php',
+		'includes/admin/rest/class-admin-rest-dashboard.php',
+		'includes/admin/class-changelog-parser.php',
+		'includes/admin/data/class-admin-changelog-data.php',
+		'includes/admin/rest/class-admin-rest-changelog.php',
+		'includes/admin/data/class-admin-brand-kits-data.php',
+		'includes/admin/rest/class-admin-rest-brand-kits.php',
+		'includes/class-change-blobs.php',
+		'includes/class-change-recorder.php',
+		'includes/class-structured-import.php',
+		'includes/class-search-ranker.php',
+		'includes/class-search-index.php',
+		'includes/redirects/class-redirect-store.php',
+		'includes/redirects/class-redirect-handler.php',
+		'includes/class-content-mirror.php',
+		'includes/class-admin-bar.php',
+		'includes/class-nav-menu-shortcode.php',
+		// Editor-side auto-repair for AI-inserted static-save blocks (Kadence).
+		'includes/class-block-repair.php',
+		// Brand Kits. The writer + backup store + free-kit fetcher load
+		// unconditionally so the MCP REST/CLI/proxy surface can reach them.
+		'includes/class-system-kit-writer.php',
+		'includes/class-kit-backup-store.php',
+		'includes/class-free-brand-kits.php',
+		// Atomic elements support (Elementor 4.0+).
+		'includes/class-atomic-props.php',
+		'includes/class-atomic-styles.php',
+		'includes/class-atomic-widget-map.php',
+		// Modules framework (free) + built-in modules. The registry boots active
+		// modules on `init`; each module self-gates on its options + availability.
+		'includes/modules/class-module.php',
+		'includes/modules/class-modules-registry.php',
+		'includes/modules/image-optimization/class-webp-generator.php',
+		'includes/modules/image-optimization/class-image-optimizer.php',
+		'includes/modules/image-optimization/class-webp-rewriter.php',
+		'includes/modules/image-optimization/class-bulk-optimizer.php',
+		'includes/modules/image-optimization/class-image-resizer.php',
+		'includes/modules/image-optimization/class-image-optimization-module.php',
+		'includes/modules/class-prompts-module.php',
+		'includes/modules/class-brand-kits-module.php',
+		'includes/modules/class-templates-module.php',
+		'includes/modules/class-agent-skills-module.php',
+		'includes/modules/svg-support/class-svg-sanitizer.php',
+		'includes/modules/svg-support/class-svg-support-module.php',
+		'includes/modules/class-cloud-module.php',
+		// EMCP Themer (free): builder-agnostic theme builder engine + module + MCP tools.
+		'includes/themer/class-themer-matcher-registry.php',
+		'includes/themer/class-themer-conditions.php',
+		'includes/themer/class-themer-context.php',
+		'includes/themer/class-themer-index.php',
+		'includes/themer/class-themer-resolver.php',
+		'includes/themer/class-themer-condition-schema.php',
+		'includes/themer/class-themer-cpt.php',
+		// Loop Items: per-item context, query builder, renderer (3.18.0).
+		'includes/themer/loop/class-themer-loop-context.php',
+		'includes/themer/loop/class-themer-loop-query.php',
+		'includes/themer/loop/class-themer-loop-renderer.php',
+		'includes/themer/loop/class-themer-loop-config.php',
+		'includes/themer/class-themer-content-renderer.php',
+		'includes/themer/class-themer-theme-adapters.php',
+		'includes/themer/class-themer-render-controller.php',
+		'includes/themer/class-themer-hfe-conflict.php',
+		'includes/themer/class-themer-betheme-conflict.php',
+		'includes/themer/elements/class-themer-element-base.php',
+		'includes/themer/elements/class-themer-element-archive-posts.php',
+		'includes/themer/elements/class-themer-element-post-info.php',
+		'includes/themer/elements/class-themer-element-sitemap.php',
+		'includes/themer/elements/class-themer-element-search-form.php',
+		'includes/themer/elements/class-themer-element-post-comments.php',
+		'includes/themer/elements/class-themer-element-post-navigation.php',
+		'includes/themer/elements/class-themer-element-author-box.php',
+		'includes/themer/elements/class-themer-element-loop-base.php',
+		'includes/themer/elements/class-themer-element-loop-grid.php',
+		'includes/themer/elements/class-themer-element-loop-carousel.php',
+		'includes/themer/loop/class-themer-loop-assets.php',
+		'includes/themer/loop/class-themer-loop-options.php',
+		'includes/themer/loop/class-themer-loop-widget-map.php',
+		'includes/themer/loop/class-themer-loop-block-map.php',
+		'includes/themer/loop/class-themer-loop-rest.php',
+		'includes/themer/dynamic/class-themer-dynamic-catalog.php',
+		'includes/themer/class-themer-dynamic.php',
+		'includes/themer/dynamic/class-themer-elementor-tags.php',
+		'includes/themer/dynamic/class-themer-block-bindings.php',
+		'includes/themer/dynamic/class-themer-dynamic-compiler.php',
+		'includes/abilities/class-themer-dynamic-abilities.php',
+		'includes/themer/blocks/class-themer-blocks.php',
+		'includes/themer/widgets/class-themer-widgets.php',
+		'includes/themer/class-themer-metabox.php',
+		'includes/modules/class-themer-module.php',
+		'includes/modules/class-redirect-module.php',
+		// Integration base classes stay runtime: their subclasses in the deferred
+		// MCP surface extend them, so the bases must load first.
+		'includes/abilities/class-theme-integration.php',
+		'includes/abilities/class-block-pack-integration.php',
+		'includes/abilities/forms/class-form-integration.php',
+		'includes/abilities/seo/class-seo-integration.php',
+
+		'includes/class-lite-edition.php',
+		'includes/abilities/class-ability-registrar.php',
+		'includes/class-plugin.php',
+		'includes/class-mcp-host-guard.php',
+		'includes/class-mcp-protocol-header.php',
+	);
+
+	/**
 	 * Boots the plugin: runs the fallback migration, makes the MCP Adapter
 	 * available, checks dependencies, then loads classes and wires hooks.
 	 *
@@ -44,6 +255,14 @@ class EMCP_Tools_Bootstrap {
 
 		self::load_classes();
 		self::wire_hooks();
+
+		// The admin screens' REST controllers: never on a visitor's page view or another
+		// plugin's REST call. The rest_api_init hook covers a REST request the URI check
+		// missed.
+		if ( self::needs_mcp_surface() ) {
+			self::load_backend();
+		}
+		add_action( 'rest_api_init', array( __CLASS__, 'maybe_load_backend' ), 0 );
 
 		// The MCP tool surface (~80 ability classes + infra) is only used to
 		// register/run abilities: an MCP REST call, the admin Tools screen, WP-CLI,
@@ -135,207 +354,20 @@ class EMCP_Tools_Bootstrap {
 	 * @since 2.1.0
 	 */
 	private static function load_classes(): void {
-		require_once EMCP_TOOLS_DIR . 'includes/class-page-builders.php';
-		// Schema compatibility + the emcp_tools_register_ability() entry point
-		// must load before any ability group registers.
-		require_once EMCP_TOOLS_DIR . 'includes/class-schema-compat.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-id-generator.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-url-guard.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-frontend-page-fetcher.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-post-authorization.php';
-		EMCP_Tools_Post_Authorization::register();
-		require_once EMCP_TOOLS_DIR . 'includes/class-context-sections.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-site-context.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-elementor-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-element-factory.php';
-		require_once EMCP_TOOLS_DIR . 'includes/schemas/class-control-mapper.php';
-		require_once EMCP_TOOLS_DIR . 'includes/schemas/class-schema-generator.php';
-		require_once EMCP_TOOLS_DIR . 'includes/validators/class-element-validator.php';
-		require_once EMCP_TOOLS_DIR . 'includes/validators/class-settings-validator.php';
-		require_once EMCP_TOOLS_DIR . 'includes/validators/class-widget-setting-keys.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-secret.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-util.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-http.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-connect.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-client.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-site-name.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-gateway-credential.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-sync.php';
-		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-settings-sync.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-store.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-events.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-metadata.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-clients.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-authorize.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-token.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-bearer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-rest-exemption.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-static-discovery.php';
-		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-server.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-change-log.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-lease.php';
-		// Opt-in, data sharing and deactivation feedback (Lite 1.0.14).
-		foreach ( array( 'optin-state', 'optin-inventory', 'optin-client', 'optin-maintenance', 'optin-proof', 'optin-screen', 'data-sharing-screen', 'deactivation-feedback' ) as $emcp_optin ) {
-			if ( file_exists( EMCP_TOOLS_DIR . 'includes/optin/class-' . $emcp_optin . '.php' ) ) {
-				require_once EMCP_TOOLS_DIR . 'includes/optin/class-' . $emcp_optin . '.php';
+		require_once EMCP_TOOLS_DIR . 'includes/functions.php';
+		require_once EMCP_TOOLS_DIR . 'includes/class-autoloader.php';
+		require_once EMCP_TOOLS_DIR . 'includes/changes/class-undo-handlers.php';
+		if ( ! EMCP_Tools_Autoloader::on_demand() || ! EMCP_Tools_Autoloader::add_map( EMCP_TOOLS_DIR . 'includes/class-map.php', EMCP_TOOLS_DIR ) ) {
+			foreach ( self::RUNTIME_FILES as $rel ) {
+				require_once EMCP_TOOLS_DIR . $rel;
 			}
 		}
-		require_once EMCP_TOOLS_DIR . 'includes/class-query-capture.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-version-gate.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-writer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-integration.php';
-		EMCP_Tools_Redirection_Writer::boot();
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/cptui/class-cptui-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/cptui/class-cptui-writer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/cptui/class-cptui-integration.php';
-		EMCP_Tools_Cptui_Writer::boot();
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/wordfence/class-wordfence-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/wordfence/class-wordfence-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/litespeed/class-litespeed-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/litespeed/class-litespeed-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/wp-mail-smtp/class-wp-mail-smtp-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/wp-mail-smtp/class-wp-mail-smtp-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/pods/class-pods-api.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/pods/class-pods-writer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/pods/class-pods-integration.php';
-		EMCP_Tools_Pods_Writer::boot();
-		require_once EMCP_TOOLS_DIR . 'includes/class-management-policy.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-management-access.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-mcp-request-log.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-activity-stats.php';
-		require_once EMCP_TOOLS_DIR . 'includes/attention/interface-attention-check.php';
-		require_once EMCP_TOOLS_DIR . 'includes/attention/class-attention.php';
-		require_once EMCP_TOOLS_DIR . 'includes/attention/class-attention-checks.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-connection-setup.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-connection-first-call.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-request-context.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-mcp-log-recorder.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-controller.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/class-admin-frame.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-frame.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-tools-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-tools.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-builders-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-builders.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-modules-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-modules.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-connection-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-connection.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-library-list.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-prompts-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-prompts.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-palette.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-context-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-context.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-history-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-dashboard-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-history.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-redirects-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-redirects.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-log-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-log.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-dashboard.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/class-changelog-parser.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-changelog-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-changelog.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/data/class-admin-brand-kits-data.php';
-		require_once EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-brand-kits.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-change-blobs.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-change-recorder.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-structured-import.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-search-ranker.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-search-index.php';
-		require_once EMCP_TOOLS_DIR . 'includes/redirects/class-redirect-store.php';
-		require_once EMCP_TOOLS_DIR . 'includes/redirects/class-redirect-handler.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-content-mirror.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-admin-bar.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-nav-menu-shortcode.php';
-		// Editor-side auto-repair for AI-inserted static-save blocks (Kadence).
-		require_once EMCP_TOOLS_DIR . 'includes/class-block-repair.php';
-		add_action( 'init', array( 'EMCP_Tools_Nav_Menu_Shortcode', 'register' ) );
-		// Brand Kits. The writer + backup store + free-kit fetcher load
-		// unconditionally so the MCP REST/CLI/proxy surface can reach them.
-		require_once EMCP_TOOLS_DIR . 'includes/class-system-kit-writer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-kit-backup-store.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-free-brand-kits.php';
-		// Atomic elements support (Elementor 4.0+).
-		require_once EMCP_TOOLS_DIR . 'includes/class-atomic-props.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-atomic-styles.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-atomic-widget-map.php';
-		// Modules framework (free) + built-in modules. The registry boots active
-		// modules on `init`; each module self-gates on its options + availability.
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-modules-registry.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-webp-generator.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-image-optimizer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-webp-rewriter.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-bulk-optimizer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-image-resizer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/image-optimization/class-image-optimization-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-prompts-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-brand-kits-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-templates-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-agent-skills-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/svg-support/class-svg-sanitizer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/svg-support/class-svg-support-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-cloud-module.php';
-		// EMCP Themer (free): builder-agnostic theme builder engine + module + MCP tools.
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-matcher-registry.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-conditions.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-context.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-index.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-resolver.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-condition-schema.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-cpt.php';
-		// Loop Items: per-item context, query builder, renderer (3.18.0).
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-context.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-query.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-renderer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-config.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-content-renderer.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-theme-adapters.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-render-controller.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-hfe-conflict.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-betheme-conflict.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-base.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-archive-posts.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-post-info.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-sitemap.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-search-form.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-post-comments.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-post-navigation.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-author-box.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-loop-base.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-loop-grid.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/elements/class-themer-element-loop-carousel.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-assets.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-options.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-widget-map.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-block-map.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/loop/class-themer-loop-rest.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/dynamic/class-themer-dynamic-catalog.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-dynamic.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/dynamic/class-themer-elementor-tags.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/dynamic/class-themer-block-bindings.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/dynamic/class-themer-dynamic-compiler.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-themer-dynamic-abilities.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/blocks/class-themer-blocks.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/widgets/class-themer-widgets.php';
-		require_once EMCP_TOOLS_DIR . 'includes/themer/class-themer-metabox.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-themer-module.php';
-		require_once EMCP_TOOLS_DIR . 'includes/modules/class-redirect-module.php';
-		// Integration base classes stay runtime: their subclasses in the deferred
-		// MCP surface extend them, so the bases must load first.
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-theme-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-block-pack-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/forms/class-form-integration.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/seo/class-seo-integration.php';
 
-		require_once EMCP_TOOLS_DIR . 'includes/class-lite-edition.php';
-		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-ability-registrar.php';
-		require_once EMCP_TOOLS_DIR . 'includes/class-plugin.php';
+		EMCP_Tools_Post_Authorization::register();
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Redirection_Writer' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Cptui_Writer' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Pods_Writer' );
+		add_action( 'init', array( 'EMCP_Tools_Nav_Menu_Shortcode', 'register' ) );
 	}
 
 	/** @var bool Whether the MCP tool surface (ability classes + infra) is loaded. */
@@ -497,18 +529,78 @@ class EMCP_Tools_Bootstrap {
 		);
 	}
 
+	/**
+	 * rest_api_init 0: register the admin REST controllers unless this is a REST
+	 * request whose route is known and is not one of EMCP's (see
+	 * needs_mcp_surface()). Internal rest_do_request() calls keep them.
+	 *
+	 * @since 1.0.18
+	 */
+	public static function maybe_load_backend(): void {
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST && ! EMCP_Tools_Request_Scope::route_needs_surface( EMCP_Tools_Request_Scope::current_route() ) ) {
+			return;
+		}
+		self::load_backend();
+	}
+
+	/**
+	 * Registers the admin screens' REST controllers, once. boot() runs it for admin,
+	 * EMCP REST, WP-CLI and cron requests; on rest_api_init priority 0 it is early
+	 * enough for the routes the controllers add at priority 10.
+	 *
+	 * @since 1.0.18
+	 */
+	public static function load_backend(): void {
+		static $loaded = false;
+		if ( $loaded ) {
+			return;
+		}
+		$loaded = true;
+		// Admin frame REST (cookie-only): promo dismissal + notification read state.
+		( new EMCP_Tools_Admin_REST_Frame() )->register();
+		( new EMCP_Tools_Admin_REST_Tools() )->register();
+		( new EMCP_Tools_Admin_REST_Builders() )->register();
+		( new EMCP_Tools_Admin_REST_Modules() )->register();
+		( new EMCP_Tools_Admin_REST_Connection() )->register();
+		( new EMCP_Tools_Admin_REST_Prompts() )->register();
+		( new EMCP_Tools_Admin_REST_Brand_Kits() )->register();
+		( new EMCP_Tools_Admin_REST_Palette() )->register();
+		( new EMCP_Tools_Admin_REST_Context() )->register();
+		( new EMCP_Tools_Admin_REST_History() )->register();
+		( new EMCP_Tools_Admin_REST_Log() )->register();
+		( new EMCP_Tools_Admin_REST_Dashboard() )->register();
+		( new EMCP_Tools_Admin_REST_Changelog() )->register();
+		if ( class_exists( 'EMCP_Tools_Redirect_Module' ) && EMCP_Tools_Redirect_Module::is_enabled() ) {
+			( new EMCP_Tools_Admin_REST_Redirects() )->register(); // The table exists only while the module is on.
+		}
+	}
+
+	/**
+	 * added_post_meta / updated_post_meta: a page view writes meta too (view counters),
+	 * so only Elementor's page content loads the data layer.
+	 *
+	 * @since 1.0.18
+	 *
+	 * @param int    $meta_id  Meta row ID.
+	 * @param int    $post_id  Post ID.
+	 * @param string $meta_key Meta key.
+	 */
+	public static function on_meta_write( $meta_id, $post_id, $meta_key ): void {
+		if ( '_elementor_data' === $meta_key ) {
+			EMCP_Tools_Data::flush_element_cache_on_data_write( $meta_id, $post_id, $meta_key );
+		}
+	}
+
 	private static function wire_hooks(): void {
 		EMCP_Tools_Management_Access::init();
 		EMCP_Tools_Attention::init();
 		// Opt-in and deactivation feedback (Lite 1.0.14).
 		EMCP_Tools_Optin_Inventory::init();
-		EMCP_Tools_Optin_Maintenance::init();
 		EMCP_Tools_Optin_Proof::init();
-		EMCP_Tools_Optin_Screen::init();
-		if ( class_exists( 'EMCP_Tools_Data_Sharing_Screen' ) ) {
+		if ( is_admin() ) { // Their hooks fire in wp-admin, admin-post and admin-ajax only.
+			EMCP_Tools_Optin_Maintenance::init();
+			EMCP_Tools_Optin_Screen::init();
 			EMCP_Tools_Data_Sharing_Screen::init();
-		}
-		if ( class_exists( 'EMCP_Tools_Deactivation_Feedback' ) ) {
 			EMCP_Tools_Deactivation_Feedback::init();
 		}
 		// structuredContent must be a JSON object; the adapter assigns a tool's
@@ -533,7 +625,8 @@ class EMCP_Tools_Bootstrap {
 
 		// Invalidate Elementor's rendered-element cache on any _elementor_data
 		// write, so MCP-created/edited pages never serve a stale empty render (#111).
-		EMCP_Tools_Data::init();
+		add_action( 'added_post_meta', array( __CLASS__, 'on_meta_write' ), 10, 3 );
+		add_action( 'updated_post_meta', array( __CLASS__, 'on_meta_write' ), 10, 3 );
 		// Content search index: install-on-init + incremental re-index on save/delete.
 		EMCP_Tools_Search_Index::init();
 		// Detected context summaries go stale when the theme or plugins change.
@@ -578,24 +671,6 @@ class EMCP_Tools_Bootstrap {
 		// Admin-bar MCP status + exposure toggle (front-end + wp-admin; the class
 		// self-gates on capability + is_admin_bar_showing()).
 		( new EMCP_Tools_Admin_Bar() )->init();
-
-		// Admin frame REST (cookie-only): promo dismissal + notification read state.
-		( new EMCP_Tools_Admin_REST_Frame() )->register();
-		( new EMCP_Tools_Admin_REST_Tools() )->register();
-		( new EMCP_Tools_Admin_REST_Builders() )->register();
-		( new EMCP_Tools_Admin_REST_Modules() )->register();
-		( new EMCP_Tools_Admin_REST_Connection() )->register();
-		( new EMCP_Tools_Admin_REST_Prompts() )->register();
-		( new EMCP_Tools_Admin_REST_Brand_Kits() )->register();
-		( new EMCP_Tools_Admin_REST_Palette() )->register();
-		( new EMCP_Tools_Admin_REST_Context() )->register();
-		( new EMCP_Tools_Admin_REST_History() )->register();
-		( new EMCP_Tools_Admin_REST_Log() )->register();
-		( new EMCP_Tools_Admin_REST_Dashboard() )->register();
-		( new EMCP_Tools_Admin_REST_Changelog() )->register();
-		if ( class_exists( 'EMCP_Tools_Redirect_Module' ) && EMCP_Tools_Redirect_Module::is_enabled() ) {
-			( new EMCP_Tools_Admin_REST_Redirects() )->register(); // The table exists only while the module is on.
-		}
 	}
 
 	/**
