@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.17
+Stable tag: 1.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,6 +271,16 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.18 =
+
+* Fixed: A staging copy no longer uses or disconnects the original site's EMCP Cloud connection. Such a copy is recognised, its Cloud requests are paused, and it offers "Connect as a separate site".
+* Fixed: Disconnecting from EMCP Cloud holds when the page is refreshed before Cloud answers, and "Connect as a separate site" says what it does and shows the result.
+* Fixed: Switching Gateway access off, or disconnecting, no longer says it worked while the Gateway's sign-in stays on the site.
+* Fixed: Elementor content added over MCP to a page not made with Elementor shows on the front end (#187).
+* Fixed: Cached copies of an Elementor page keep their styles after an edit over MCP (#223, contributed by ustramooner), and Regenerate CSS & Data writes the stylesheet at once.
+* Improved: Visitors' pages load far less of EMCP Lite: about 45 files instead of 210, and about 2 milliseconds instead of 20 without PHP's OPcache.
+* Improved: Admin pages run about half the database queries (#226).
+
 = 1.0.17 =
 
 * Fixed: Update Post no longer publishes a draft at once when asked to schedule it. Scheduling needs a date in the future, and dates with a time zone are converted to the site's time.
@@ -382,6 +392,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.18 =
+
+Fixes staging copies using or disconnecting the original site's EMCP Cloud connection, and keeps Elementor pages styled in page caches after an edit. Lighter page views and admin pages.
 
 = 1.0.17 =
 
