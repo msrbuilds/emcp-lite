@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.18 - Unreleased
+## 1.0.18
 
 - Fixed: A staging copy could use, and disconnect, the original site's EMCP Cloud connection. Staging tools rewrite the site address everywhere, also in the note EMCP uses to recognise a copy. Such a copy is now recognised, its Cloud requests are paused, and it offers "Connect as a separate site".
 - Fixed: Disconnecting from EMCP Cloud did not hold when the page was refreshed before Cloud had answered.
