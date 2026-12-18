@@ -44,7 +44,7 @@ final class EMCP_Tools_Elementor_Cache {
 		delete_post_meta( $post_id, \Elementor\Core\Base\Elements_Iteration_Actions\Assets::ASSETS_META_KEY );
 		// Atomic styles have their own versioned cache. Scope the official
 		// clear hook to this post (both frontend and preview), never global.
-		do_action( 'elementor/atomic-widgets/styles/clear', array( 'local', $post_id ) );
+		do_action( 'elementor/atomic-widgets/styles/clear', array( 'local', $post_id ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Elementor's own hook.
 		return true;
 	}
 

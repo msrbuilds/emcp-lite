@@ -87,7 +87,10 @@ final class EMCP_Tools_Management_Policy {
 	 */
 	private static function request_key(): string {
 		$web = self::$web ?? ( ! in_array( PHP_SAPI, array( 'cli', 'phpdbg' ), true ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) );
-		return $web ? (string) ( $_SERVER['REQUEST_TIME_FLOAT'] ?? '' ) : '';
+		if ( ! $web || ! isset( $_SERVER['REQUEST_TIME_FLOAT'] ) || ! is_numeric( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+			return '';
+		}
+		return (string) floatval( wp_unslash( $_SERVER['REQUEST_TIME_FLOAT'] ) );
 	}
 
 	/** True when wp-config.php defines the policy, which then overrides the stored one. */
