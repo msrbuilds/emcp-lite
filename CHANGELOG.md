@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.19 (unreleased)
+
+- Improved: Analyze Performance checks that OPcache actually caches. It reported OPcache as a pass whenever it was switched on, also on hosts that keep plugin files out of it with an OPcache blacklist. It now reports the hit rate, blacklisted misses and free memory, and warns when the hit rate is below 90%, when most misses are blacklisted files (naming the blacklist file) or when the cache is full.
+
 ## 1.0.18
 
 - Fixed: A staging copy could use, and disconnect, the original site's EMCP Cloud connection. Staging tools rewrite the site address everywhere, also in the note EMCP uses to recognise a copy. Such a copy is now recognised, its Cloud requests are paused, and it offers "Connect as a separate site".
