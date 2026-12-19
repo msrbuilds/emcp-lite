@@ -143,7 +143,7 @@ final class EMCP_Tools_Folder_Web_Check {
 	 */
 	public static function probe( string $dir, string $suffix, ?callable $fetch = null ): array {
 		$base = self::url_for( $dir );
-		if ( null === $base || ! is_writable( $dir ) ) {
+		if ( null === $base || ! wp_is_writable( $dir ) ) {
 			return array( 'state' => 'unknown', 'url' => '' );
 		}
 		$token = bin2hex( random_bytes( 16 ) );
@@ -237,7 +237,7 @@ final class EMCP_Tools_Folder_Web_Check {
 	 * @return array{0: int, 1: string}|null
 	 */
 	private static function fetch( string $url ): ?array {
-		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 3, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's loopback filter.
 		if ( is_wp_error( $res ) ) {
 			return null;
 		}
