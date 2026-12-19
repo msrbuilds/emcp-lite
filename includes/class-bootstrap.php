@@ -143,6 +143,7 @@ class EMCP_Tools_Bootstrap {
 		'includes/redirects/class-redirect-store.php',
 		'includes/redirects/class-redirect-handler.php',
 		'includes/class-content-mirror.php',
+		'includes/class-folder-web-check.php',
 		'includes/class-admin-bar.php',
 		'includes/class-nav-menu-shortcode.php',
 		// Editor-side auto-repair for AI-inserted static-save blocks (Kadence).
@@ -594,6 +595,10 @@ class EMCP_Tools_Bootstrap {
 	private static function wire_hooks(): void {
 		EMCP_Tools_Management_Access::init();
 		EMCP_Tools_Attention::init();
+		// Weekly HTTP check of the content mirror folder, and the move of the old fixed folder (1.0.19).
+		add_action( 'emcp_tools_folder_web_check', array( 'EMCP_Tools_Folder_Web_Check', 'daily' ) ); // EMCP_Tools_Folder_Web_Check::CRON.
+		add_action( 'admin_init', array( 'EMCP_Tools_Folder_Web_Check', 'maybe_schedule' ) );
+		add_action( 'admin_init', array( 'EMCP_Tools_Content_Mirror', 'maybe_migrate' ) );
 		// Opt-in and deactivation feedback (Lite 1.0.14).
 		EMCP_Tools_Optin_Inventory::init();
 		EMCP_Tools_Optin_Proof::init();

@@ -195,3 +195,41 @@ final class EMCP_Tools_Adapter_Attention extends EMCP_Tools_Attention_Base {
 		return $this->make( 'warning', 'plug', __( 'Another plugin\'s MCP Adapter is loaded', 'emcp-lite' ), $body, __( 'Open Connection', 'emcp-lite' ), $url );
 	}
 }
+
+/**
+ * The web server serves an EMCP folder that only Apache and IIS deny files
+ * close: the content mirror (GHSA-c2mj-7378-vwp3 follow-up). EMCP_Tools_Folder_Web_Check::run() checks them weekly.
+ */
+final class EMCP_Tools_Attention_Folders_Exposed extends EMCP_Tools_Attention_Base {
+	private static function exposed(): array {
+		return class_exists( 'EMCP_Tools_Folder_Web_Check' ) ? EMCP_Tools_Folder_Web_Check::exposed() : array();
+	}
+	public function id(): string {
+		return 'folders-exposed';
+	}
+	public function applies(): bool {
+		return ! empty( self::exposed() );
+	}
+	public function state(): string {
+		$parts = array();
+		foreach ( self::exposed() as $id => $r ) {
+			$parts[] = $id . ':' . ( $r['dir'] ?? '' );
+		}
+		sort( $parts );
+		return 'exposed|' . md5( implode( '|', $parts ) );
+	}
+	public function item(): array {
+		$lines = array();
+		foreach ( self::exposed() as $r ) {
+			$url     = (string) ( $r['url'] ?? '' );
+			$rule    = EMCP_Tools_Folder_Web_Check::nginx_rule( $url );
+			$lines[] = '' === $rule
+				? (string) ( $r['label'] ?? '' )
+				/* translators: 1: folder description, 2: an nginx location rule, 3: a Caddy directive. */
+				: sprintf( __( '%1$s (nginx: %2$s; Caddy, before file_server: %3$s)', 'emcp-lite' ), (string) ( $r['label'] ?? '' ), $rule, EMCP_Tools_Folder_Web_Check::caddy_rule( $url ) );
+		}
+		/* translators: %s: the folders and the rules that close them. */
+		$body = sprintf( __( 'Your web server serves folders EMCP keeps private, and ignores the .htaccess and web.config files inside them. Block them in your server configuration: %s.', 'emcp-lite' ), implode( '; ', $lines ) );
+		return $this->make( 'danger', 'lock', __( 'Private EMCP folders can be downloaded from the web', 'emcp-lite' ), $body, __( 'Open Tools', 'emcp-lite' ), self::url( '-tools' ) );
+	}
+}
