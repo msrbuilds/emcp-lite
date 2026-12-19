@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.19 (unreleased)
+## 1.0.19
 
 - Improved: Analyze Performance checks that OPcache actually caches. It reported OPcache as a pass whenever it was switched on, also on hosts that keep plugin files out of it with an OPcache blacklist. It now reports the hit rate, blacklisted misses and free memory, and warns when the hit rate is below 90%, when most misses are blacklisted files (naming the blacklist file) or when the cache is full.
 - Changed: The Content Mirror folder has a private name. Exports were written to `uploads/emcp-content-mirror/` with guessable file names, and only Apache and IIS honoured the files that close it, so on nginx, Caddy and FrankenPHP the JSON of a draft or private page could be downloaded. The folder is now `uploads/emcp-content-mirror-` followed by 20 characters taken from your site's security keys, and an existing folder moves there, with its `.git` folder, on the first wp-admin visit after the update. If your version control or CI points at the old path, point it at the new one (`list-content-exports` returns it).

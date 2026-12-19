@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.18
+Stable tag: 1.0.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,6 +271,12 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.19 =
+
+* Changed: Content Mirror exports move from uploads/emcp-content-mirror to a folder with a private name, because nginx and Caddy do not honour the files that close it, so exports of drafts and private pages could be downloaded there. The move happens on the first wp-admin visit and keeps your .git folder. If Git or CI points at the old path, use the new one: list-content-exports returns it.
+* Improved: The Dashboard warns when your web server lets anyone download Content Mirror exports, with the nginx and Caddy rules that close the folder.
+* Improved: Analyze Performance reports OPcache's real hit rate and warns when the server keeps plugin files out of it or the cache is full.
+
 = 1.0.18 =
 
 * Fixed: A staging copy no longer uses or disconnects the original site's EMCP Cloud connection. Such a copy is recognised, its Cloud requests are paused, and it offers "Connect as a separate site".
@@ -392,6 +398,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.19 =
+
+Security: Content Mirror exports move to a folder with a private name. If Git or CI uses the old path in uploads, point it at the new one. Also: a better OPcache check in Analyze Performance.
 
 = 1.0.18 =
 
