@@ -378,6 +378,14 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		if ( $applied < 63 ) {
 			$add[] = 'emcp-tools/mailpoet-write';
 		}
+		if ( $applied < 70 ) {
+			// 1.0.21: Blocksy, Yoast SEO and WPForms tools sat in Pro categories, so
+			// step 1 switched them off and they could not be switched on. Their
+			// read tools come back on once; the tools that write stay off.
+			foreach ( array( 'yoast-read', 'wpforms-read', 'flamingo-read', 'fluentsmtp-read', 'blocksy-theme-read', 'blocksy-blocks-read', 'blocksy-blocks-get-context', 'blocksy-blocks-list-blocks', 'blocksy-blocks-get-block-schema', 'blocksy-blocks-get-post-blocks' ) as $emcp_read ) {
+				$strip[] = 'emcp-tools/' . $emcp_read;
+			}
+		}
 		if ( $applied < 69 ) {
 			$add[] = 'emcp-tools/flamingo-write';
 			$add[] = 'emcp-tools/fluentsmtp-write';
