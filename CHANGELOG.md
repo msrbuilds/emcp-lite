@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.21 - Unreleased
+## 1.0.21
 
 - Changed: Update Post and the block tools refuse the content of pages built with the Enfold theme's layout builder. Enfold shows visitors its own copy of such a page, so the change was reported as done while the page looked the same as before. The call now says so, and nothing is changed. Title, status, terms and other fields work as before.
 - Improved: Get Post and List Posts name the builder of such a page: `builder` is `enfold`.
