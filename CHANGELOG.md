@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.20 (unreleased)
+
+- Security: a Contributor could write protected post fields through Create Post and Update Post. A custom field name with a space or punctuation in front of the underscore passed the check and was then saved as the protected field, Elementor's page data included, so a Contributor could place a script in a draft that runs when an editor previews it. The check now looks at the name that is saved, and names that end up empty or the same as another one are refused. Custom fields registered with their own permission rule keep that rule.
+- Security: Apply Template copied from pages the user may not read. An Author could copy the Elementor content of another user's private or draft page into their own. The template must now be readable by the user.
+- Security: The filter that keeps code out of EMCP Lite also reads text that looks like JSON. Markup in a key, or split over a key and its value, passed it.
+
 ## 1.0.19
 
 - Improved: Analyze Performance checks that OPcache actually caches. It reported OPcache as a pass whenever it was switched on, also on hosts that keep plugin files out of it with an OPcache blacklist. It now reports the hit rate, blacklisted misses and free memory, and warns when the hit rate is below 90%, when most misses are blacklisted files (naming the blacklist file) or when the cache is full.

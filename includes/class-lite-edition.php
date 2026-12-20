@@ -110,7 +110,7 @@ final class EMCP_Lite_Edition {
 				if ( in_array( strtolower( (string) $key ), array( 'custom_css', 'custom_js', 'custom_javascript', 'php_code', 'js_code', 'css_code' ), true ) && null !== $item && '' !== $item ) {
 					return new WP_Error( 'emcp_lite_code_not_supported', __( 'Custom code insertion is not available in EMCP Lite. Use structured design controls.', 'emcp-lite' ) );
 				}
-				$result = self::validate_write( $item );
+				$result = self::markup_error( (string) $key ) ?? self::validate_write( $item );
 				if ( is_wp_error( $result ) ) {
 					return $result;
 				}
@@ -119,24 +119,45 @@ final class EMCP_Lite_Edition {
 			// Validate JSON strings too: Elementor imports may carry encoded settings.
 			$decoded = json_decode( $value, true );
 			if ( is_array( $decoded ) ) {
-				return self::validate_write( $decoded );
+				$result = self::validate_write( $decoded );
+				if ( is_wp_error( $result ) ) {
+					return $result;
+				}
 			}
-			if ( preg_match( '/<\?(?:php|=)|<\s*(?:script|style|object|embed|iframe|link)\b/i', $value ) ) {
-				return new WP_Error( 'emcp_lite_code_not_supported', __( 'Executable markup and custom stylesheets are not available in EMCP Lite.', 'emcp-lite' ) );
+			// The text itself as well: a widget can print a JSON-looking setting as it is, and
+			// markup in a key, or split over a key and a value, never shows up in the decoded values.
+			$error = self::markup_error( $value );
+			if ( $error ) {
+				return $error;
 			}
-			if ( class_exists( 'WP_HTML_Tag_Processor' ) && false !== strpos( $value, '<' ) ) {
-				$html = new WP_HTML_Tag_Processor( $value );
-				while ( $html->next_tag() ) {
-					foreach ( (array) $html->get_attribute_names_with_prefix( '' ) as $attribute ) {
-						$raw = $html->get_attribute( $attribute );
-						if ( 0 === stripos( $attribute, 'on' ) || in_array( strtolower( $attribute ), array( 'srcdoc', 'style' ), true ) || ( is_string( $raw ) && preg_match( '/^(?:javascript|vbscript|data):/i', preg_replace( '/[\x00-\x20]+/', '', $raw ) ) ) ) {
-							return new WP_Error( 'emcp_lite_code_not_supported', __( 'Script attributes are not available in EMCP Lite.', 'emcp-lite' ) );
-						}
+		}
+		return true;
+	}
+
+	/** The refusal for text a browser would run as code, or null. */
+	private static function markup_error( string $value ): ?WP_Error {
+		if ( false === strpos( $value, '<' ) ) {
+			return null;
+		}
+		if ( preg_match( '/<\?(?:php|=)|<\s*(?:script|style|object|embed|iframe|link)\b/i', $value ) ) {
+			return new WP_Error( 'emcp_lite_code_not_supported', __( 'Executable markup and custom stylesheets are not available in EMCP Lite.', 'emcp-lite' ) );
+		}
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$html = new WP_HTML_Tag_Processor( $value );
+			while ( $html->next_tag() ) {
+				foreach ( (array) $html->get_attribute_names_with_prefix( '' ) as $attribute ) {
+					$raw = $html->get_attribute( $attribute );
+					// Without a value it does nothing, and in escaped JSON a word such as "on" in an alt text reads as one.
+					if ( ! is_string( $raw ) ) {
+						continue;
+					}
+					if ( 0 === stripos( $attribute, 'on' ) || in_array( strtolower( $attribute ), array( 'srcdoc', 'style' ), true ) || preg_match( '/^(?:javascript|vbscript|data):/i', preg_replace( '/[\x00-\x20]+/', '', $raw ) ) ) {
+						return new WP_Error( 'emcp_lite_code_not_supported', __( 'Script attributes are not available in EMCP Lite.', 'emcp-lite' ) );
 					}
 				}
 			}
 		}
-		return true;
+		return null;
 	}
 
 	/** Remove catalog entries whose implementations do not ship in this edition. */
