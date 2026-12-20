@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.21 - Unreleased
+
+- Changed: Update Post and the block tools refuse the content of pages built with the Enfold theme's layout builder. Enfold shows visitors its own copy of such a page, so the change was reported as done while the page looked the same as before. The call now says so, and nothing is changed. Title, status, terms and other fields work as before.
+- Improved: Get Post and List Posts name the builder of such a page: `builder` is `enfold`.
+
 ## 1.0.20
 
 - Security: Create Post and Update Post could write protected post fields. A user with the Contributor role could write protected post fields, Elementor's page data included, by disguising the name of a custom field, and so place a script in a draft that runs when an editor opens it. The check now looks at the name that is saved. Names that end up empty, or the same as another name in the call, are refused, and custom fields registered with their own permission rule keep that rule.

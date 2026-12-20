@@ -296,6 +296,9 @@ class EMCP_Tools_Gutenberg_Abilities {
 		if ( ! $post ) {
 			return array( null, new \WP_Error( 'emcp_invalid_block_request', __( 'Post not found.', 'emcp-lite' ), array( 'status' => 400 ) ) );
 		}
+		if ( EMCP_Tools_Content_Abilities::enfold_page( $post_id ) ) {
+			return array( null, EMCP_Tools_Content_Abilities::enfold_refusal() );
+		}
 		return array( $post, null );
 	}
 
