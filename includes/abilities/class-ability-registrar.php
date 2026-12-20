@@ -256,6 +256,14 @@ class EMCP_Tools_Ability_Registrar {
 			$litespeed = new EMCP_Tools_Litespeed_Integration(); $litespeed->register();
 			$this->ability_names = array_merge( $this->ability_names, $litespeed->get_ability_names() );
 		}
+		if ( class_exists( 'EMCP_Tools_Flamingo_Integration' ) && EMCP_Tools_Flamingo_Api::active() ) {
+			$flamingo = new EMCP_Tools_Flamingo_Integration(); $flamingo->register();
+			$this->ability_names = array_merge( $this->ability_names, $flamingo->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Fluentsmtp_Integration' ) && EMCP_Tools_Fluentsmtp_Api::active() ) {
+			$fluentsmtp = new EMCP_Tools_Fluentsmtp_Integration(); $fluentsmtp->register();
+			$this->ability_names = array_merge( $this->ability_names, $fluentsmtp->get_ability_names() );
+		}
 		if ( class_exists( 'EMCP_Tools_Wp_Mail_Smtp_Integration' ) && EMCP_Tools_Wp_Mail_Smtp_Api::active() ) {
 			$wpms = new EMCP_Tools_Wp_Mail_Smtp_Integration();
 			$wpms->register();
@@ -297,6 +305,9 @@ class EMCP_Tools_Ability_Registrar {
 		if ( class_exists( 'EMCP_Tools_CF7_Integration' ) ) {
 			$form_integrations[] = new EMCP_Tools_CF7_Integration();
 		}
+		if ( class_exists( 'EMCP_Tools_WPForms_Integration' ) ) {
+			$form_integrations[] = new EMCP_Tools_WPForms_Integration();
+		}
 		foreach ( $form_integrations as $form_integration ) {
 			if ( $form_integration->is_available() ) {
 				$form_integration->register();
@@ -312,6 +323,9 @@ class EMCP_Tools_Ability_Registrar {
 		}
 		if ( class_exists( 'EMCP_Tools_Visibility_Integration' ) ) {
 			$seo_integrations[] = new EMCP_Tools_Visibility_Integration();
+		}
+		if ( class_exists( 'EMCP_Tools_Yoast_Integration' ) ) {
+			$seo_integrations[] = new EMCP_Tools_Yoast_Integration();
 		}
 		foreach ( $seo_integrations as $seo_integration ) {
 			if ( $seo_integration->is_available() ) {
@@ -340,6 +354,9 @@ class EMCP_Tools_Ability_Registrar {
 		}
 		if ( class_exists( 'EMCP_Tools_Kadence_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Kadence_Integration();
+		}
+		if ( class_exists( 'EMCP_Tools_Blocksy_Theme_Integration' ) ) {
+			$theme_integrations[] = new EMCP_Tools_Blocksy_Theme_Integration();
 		}
 		foreach ( $theme_integrations as $theme_integration ) {
 			if ( $theme_integration->is_available() ) {

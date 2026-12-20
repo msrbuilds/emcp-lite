@@ -90,7 +90,7 @@ final class EMCP_Lite_Uninstall {
 	private static function site(): void {
 		global $wpdb;
 		self::remove_oauth_extras();
-		foreach ( array( 'emcp_tools_cloud_connection', 'emcp_tools_site_uuid', 'emcp_tools_cloud_identity_base', 'emcp_tools_cloud_identity_hash', 'emcp_tools_gateway_provisioned', 'emcp_tools_gateway_tokens_extended', 'emcp_tools_cloud_site_name_sent', 'emcp_tools_cloud_site_name_hold', 'emcp_tools_oauth_db_version', 'emcp_tools_oauth_gc_throttle', 'emcp_tools_unsplash_access_key', 'emcp_tools_pexels_api_key', 'emcp_tools_pixabay_api_key', 'emcp_tools_folder_web_checks' ) as $option ) {
+		foreach ( array( 'emcp_tools_cloud_connection', 'emcp_tools_site_uuid', 'emcp_tools_cloud_identity_base', 'emcp_tools_cloud_identity_hash', 'emcp_tools_gateway_provisioned', 'emcp_tools_gateway_tokens_extended', 'emcp_tools_cloud_site_name_sent', 'emcp_tools_cloud_site_name_hold', 'emcp_tools_oauth_db_version', 'emcp_tools_oauth_gc_throttle', 'emcp_tools_unsplash_access_key', 'emcp_tools_pexels_api_key', 'emcp_tools_pixabay_api_key', 'emcp_tools_folder_web_checks', 'emcp_blocksy_theme_lock' ) as $option ) {
 			delete_option( $option );
 		}
 		delete_transient( 'emcp_tools_cloud_pending' );

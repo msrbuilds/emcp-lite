@@ -334,6 +334,10 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	}
 
 	/** @since 3.5.0 */
+	public static function blocksy_blocks_available(): bool {
+		return class_exists( 'EMCP_Tools_Blocksy_Blocks_Catalog' ) && EMCP_Tools_Blocksy_Blocks_Catalog::is_active();
+	}
+
 	public static function wpforms_available(): bool {
 		return function_exists( 'wpforms' );
 	}

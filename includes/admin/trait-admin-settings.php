@@ -378,6 +378,10 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		if ( $applied < 63 ) {
 			$add[] = 'emcp-tools/mailpoet-write';
 		}
+		if ( $applied < 69 ) {
+			$add[] = 'emcp-tools/flamingo-write';
+			$add[] = 'emcp-tools/fluentsmtp-write';
+		}
 		if ( $applied < 68 ) {
 			$add[] = 'emcp-tools/litespeed-write';
 		}

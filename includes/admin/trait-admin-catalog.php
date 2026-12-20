@@ -490,6 +490,40 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'wp_flamingo' => array(
+				'platform' => 'plugins', 'group' => 'forms', 'pro' => false,
+				'label' => __( 'Flamingo', 'emcp-lite' ),
+				'note' => __( 'Native messages, contacts and channels with confirmed status moderation and conflict-aware undo.', 'emcp-lite' ),
+				'tools' => array(
+					'emcp-tools/flamingo-read' => array(
+						'label' => __( 'Flamingo Read', 'emcp-lite' ), 'description' => __( 'Read permitted message/contact metadata and opt-in details.', 'emcp-lite' ),
+						'badges' => array( 'read-only' ), 'operations' => array( 'status', 'list-messages', 'get-message', 'list-contacts', 'get-contact', 'list-channels' ),
+						'available' => class_exists( 'EMCP_Tools_Flamingo_Api' ) && EMCP_Tools_Flamingo_Api::active(), 'requires' => array( 'name' => 'Flamingo', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/flamingo-write' => array(
+						'label' => __( 'Flamingo Write', 'emcp-lite' ), 'description' => __( 'Spam, unspam, trash or restore a message with a current version and confirmation.', 'emcp-lite' ),
+						'badges' => array( 'destructive' ), 'operations' => array( 'spam', 'unspam', 'trash', 'restore' ),
+						'available' => class_exists( 'EMCP_Tools_Flamingo_Api' ) && EMCP_Tools_Flamingo_Api::active(), 'requires' => array( 'name' => 'Flamingo', 'kind' => 'plugin' ),
+					),
+				),
+			),
+			'wp_fluentsmtp' => array(
+				'platform' => 'plugins', 'group' => 'marketing', 'pro' => false,
+				'label' => __( 'FluentSMTP', 'emcp-lite' ),
+				'note' => __( 'Credential-free mailer status and explicitly confirmed native test emails with durable retry protection.', 'emcp-lite' ),
+				'tools' => array(
+					'emcp-tools/fluentsmtp-read' => array(
+						'label' => __( 'FluentSMTP Read', 'emcp-lite' ), 'description' => __( 'Read redacted mailer status and test receipts.', 'emcp-lite' ),
+						'badges' => array( 'read-only' ), 'operations' => array( 'status', 'list-connections', 'routing', 'health', 'list-logs', 'get-log', 'test-status' ),
+						'available' => class_exists( 'EMCP_Tools_Fluentsmtp_Api' ) && EMCP_Tools_Fluentsmtp_Api::active(), 'requires' => array( 'name' => 'FluentSMTP', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/fluentsmtp-write' => array(
+						'label' => __( 'FluentSMTP Write', 'emcp-lite' ), 'description' => __( 'Send one confirmed native test email. Reusing a request ID never sends again.', 'emcp-lite' ),
+						'badges' => array( 'destructive' ), 'operations' => array( 'send-test' ),
+						'available' => class_exists( 'EMCP_Tools_Fluentsmtp_Api' ) && EMCP_Tools_Fluentsmtp_Api::active(), 'requires' => array( 'name' => 'FluentSMTP', 'kind' => 'plugin' ),
+					),
+				),
+			),
 			'wp_mail_smtp' => array(
 				'platform' => 'plugins', 'group' => 'marketing',
 				'label' => __( 'WP Mail SMTP', 'emcp-lite' ),
@@ -1048,7 +1082,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			'wp_wpforms'       => array(
 				'platform' => 'plugins',
 				'group'    => 'forms',
-				'pro'      => true,
+				'pro'      => false,
 				'label'    => __( 'WPForms', 'emcp-lite' ),
 				'note'     => __( 'WPForms exposed as two tools, one Read, one Write. Reads cover forms, fields, notifications, and entries (entries require WPForms Pro); writes update settings/notifications and manage entries. Requires WPForms active.', 'emcp-lite' ),
 				'tools'    => array(
@@ -1296,7 +1330,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			'wp_yoast'         => array(
 				'platform' => 'plugins',
 				'group'    => 'seo',
-				'pro'      => true,
+				'pro'      => false,
 				'label'    => __( 'Yoast SEO', 'emcp-lite' ),
 				'note'     => __( 'Yoast SEO exposed as two tools, one Read, one Write. Read and write the SEO metadata (title, description, canonical, robots, social, focus keyword) Yoast stores for posts and terms, plus site settings.', 'emcp-lite' ),
 				'tools'    => array(
@@ -1607,22 +1641,22 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			'theme_blocksy'    => array(
 				'platform' => 'themes',
 				'label'    => __( 'Blocksy', 'emcp-lite' ),
-				'note'     => __( 'Blocksy (Pro): its dynamic content blocks (query/tax-query loops, dynamic-data, about-me, socials, share-box, breadcrumbs, …) and its Blocksy Companion extensions (activate/deactivate). Enabled when Blocksy Companion is active. Theme settings are reachable via the free Active Theme tools (theme-read/theme-write).', 'emcp-lite' ),
+				'note'     => __( 'Blocksy: its dynamic content blocks (query/tax-query loops, dynamic-data, about-me, socials, share-box, breadcrumbs, …). Enabled when Blocksy Companion is active. Its Companion extensions need EMCP Pro. Theme settings are reachable via the free Active Theme tools (theme-read/theme-write).', 'emcp-lite' ),
 				'tools'    => array(
 					'emcp-tools/blocksy-blocks-read'      => array(
 						'label'            => __( 'Blocksy Blocks Read', 'emcp-lite' ),
 						'description'      => __( 'Catalog of the Blocksy blocks (list-blocks) and each block\'s attributes (get-block-schema).', 'emcp-lite' ),
-						'badges'           => array( 'read-only', 'pro' ),
+						'badges'           => array( 'read-only' ),
 						'operations'       => array( 'list-blocks', 'get-block-schema' ),
-						'available'        => false,
+						'available'        => self::blocksy_blocks_available(),
 						'requires'         => array( 'name' => 'Blocksy Companion', 'kind' => 'plugin' ),
 					),
 					'emcp-tools/blocksy-blocks-write'     => array(
 						'label'            => __( 'Blocksy Blocks Write', 'emcp-lite' ),
 						'description'      => __( 'Insert a Blocksy block into a post (add-block); query/tax-query get a scaffolded template child.', 'emcp-lite' ),
-						'badges'           => array( 'pro' ),
+						'badges'           => array(),
 						'operations'       => array( 'add-block' ),
-						'available'        => false,
+						'available'        => self::blocksy_blocks_available(),
 						'requires'         => array( 'name' => 'Blocksy Companion', 'kind' => 'plugin' ),
 					),
 					'emcp-tools/blocksy-extensions-read'  => array(
@@ -2501,7 +2535,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 		}
 		// Preserve existing tool names and choices while separating their owners.
 		$blocksy_legacy=$tools['theme_blocksy']['tools'];
-		$tools['blocksy-blocks_compatibility']=array('platform'=>'blocksy-blocks','label'=>__('Compatibility','emcp-lite'),'pro'=>true,'tools'=>array_intersect_key($blocksy_legacy,array_flip(array('emcp-tools/blocksy-blocks-read','emcp-tools/blocksy-blocks-write'))));
+		$tools['blocksy-blocks_compatibility']=array('platform'=>'blocksy-blocks','label'=>__('Compatibility','emcp-lite'),'pro'=>false,'tools'=>array_intersect_key($blocksy_legacy,array_flip(array('emcp-tools/blocksy-blocks-read','emcp-tools/blocksy-blocks-write'))));
 		$tools['blocksy_companion_extensions']=array('platform'=>'plugins','group'=>'other','label'=>__('Blocksy Companion: Extensions','emcp-lite'),'pro'=>true,'tools'=>array_intersect_key($blocksy_legacy,array_flip(array('emcp-tools/blocksy-extensions-read','emcp-tools/blocksy-extensions-write'))));
 		unset($tools['theme_blocksy']);
 		foreach(array(
@@ -2509,8 +2543,8 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			'blocksy-content'=>array('plugins','Blocksy Companion: Content Blocks',array('get-context','list-content-blocks','get-content-block','list-hooks'),array('create-content-block','update-content-block','publish-content-block','unpublish-content-block')),
 		) as $id=>$spec) {
 			$entries=array();
-			foreach(array('read','write') as $mode) { $entries['emcp-tools/'.$id.'-'.$mode]=array('label'=>$spec[1].' '.ucfirst($mode),'description'=>$id==='blocksy-theme'?__('Native theme layout settings and read-only design configuration.','emcp-lite'):__('Native Pro templates, hooks and popups. Create disabled drafts, edit content and explicitly publish.','emcp-lite'),'operations'=>$spec[$mode==='read'?2:3],'badges'=>$mode==='read'?array('read-only','pro'):array('pro'),'available'=>false,'requires'=>array('name'=>$id==='blocksy-theme'?'Blocksy':'Blocksy Companion Pro','kind'=>$id==='blocksy-theme'?'theme':'plugin')); }
-			$tools[$id]=array('platform'=>$spec[0],'group'=>'other','label'=>$spec[1],'pro'=>true,'tools'=>$entries);
+			foreach(array('read','write') as $mode) { $entries['emcp-tools/'.$id.'-'.$mode]=array('label'=>$spec[1].' '.ucfirst($mode),'description'=>$id==='blocksy-theme'?__('Native theme layout settings and read-only design configuration.','emcp-lite'):__('Native Pro templates, hooks and popups. Create disabled drafts, edit content and explicitly publish.','emcp-lite'),'operations'=>$spec[$mode==='read'?2:3],'badges'=>$id==='blocksy-theme'?($mode==='read'?array('read-only'):array()):($mode==='read'?array('read-only','pro'):array('pro')),'available'=>$id==='blocksy-theme'&&class_exists('EMCP_Tools_Blocksy_Theme_Integration')&&(new EMCP_Tools_Blocksy_Theme_Integration())->is_available(),'requires'=>array('name'=>$id==='blocksy-theme'?'Blocksy':'Blocksy Companion Pro','kind'=>$id==='blocksy-theme'?'theme':'plugin')); }
+			$tools[$id]=array('platform'=>$spec[0],'group'=>'other','label'=>$spec[1],'pro'=>$id!=='blocksy-theme','tools'=>$entries);
 		}
 		$tools=array_merge($tools,EMCP_Tools_Block_Pack_Integration::admin_categories());
 		$tools['spectra_discovery']['notice']=self::spectra_file_generation_notice();

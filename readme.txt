@@ -273,6 +273,7 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 = 1.0.21 =
 
+* New: Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP. Read and change Blocksy theme layout settings and add Blocksy's own blocks to pages (choose Blocksy Blocks under Page Builders, needs Blocksy Companion), read and change the SEO title, description and social fields Yoast SEO stores, read WPForms forms and change their email notifications (entries need WPForms Pro), mark Flamingo messages as spam or move them to the trash with undo from History, and read FluentSMTP's status and send one confirmed test email. Each pair of tools appears only while its plugin or theme is active, and the tools that write ship switched off.
 * Changed: Update Post and the block tools refuse the content of pages built with the Enfold theme's layout builder. Enfold shows visitors its own copy of such a page, so the change was reported as done while the page looked the same as before. The call now says so, and nothing is changed. Title, status, terms and other fields work as before.
 * Improved: Get Post and List Posts name the builder of such a page: `builder` is `enfold`.
 
@@ -413,7 +414,7 @@ Six native plugin integrations with guarded writes and History recovery.
 
 = 1.0.21 =
 
-On sites with the Enfold theme, content changes to pages built with its layout builder are refused, because visitors would not see them.
+Adds tools for Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP. On sites with the Enfold theme, content changes to pages built with its layout builder are refused, because visitors would not see them.
 
 = 1.0.20 =
 

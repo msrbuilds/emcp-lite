@@ -18,7 +18,7 @@ class EMCP_Tools_Page_Builders {
 	public static function block_packs(): array {
 		return array(
 			'otter' => array('label'=>'Otter Blocks', 'native_tools'=>true, 'requirement'=>__('Requires Otter Blocks 3.2.5 or later and EMCP Pro. Otter Pro is optional.','emcp-lite')),
-			'blocksy-blocks' => array('label'=>'Blocksy Blocks', 'requirement'=>__('Requires the Blocksy theme, Blocksy Companion and EMCP Pro.','emcp-lite')),
+			'blocksy-blocks' => array('label'=>'Blocksy Blocks', 'class'=>'EMCP_Tools_Blocksy_Blocks_Integration', 'requirement'=>__('Requires the Blocksy theme and Blocksy Companion.','emcp-lite')),
 			'spectra' => array('label'=>'Spectra', 'class'=>'EMCP_Tools_Spectra_Integration'),
 			'kadence-blocks' => array('label'=>'Kadence Blocks', 'class'=>'EMCP_Tools_Kadence_Blocks_Integration'),
 			'generateblocks' => array('label'=>'GenerateBlocks'),
