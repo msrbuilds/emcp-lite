@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.19
+Stable tag: 1.0.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -271,6 +271,12 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.20 =
+
+* Security: Create Post and Update Post could write protected post fields. A user with the Contributor role could write protected post fields, Elementor's page data included, by disguising the name of a custom field, and so place a script in a draft that runs when an editor opens it. The check now looks at the name that is saved. Names that end up empty, or the same as another name in the call, are refused, and custom fields registered with their own permission rule keep that rule.
+* Security: Apply Template copied from pages the user may not read. It checked only the page it writes to, so a user could copy the Elementor content of another user's private or draft page. The template must now be one the user may read.
+* Security: Text that looks like JSON could carry script markup past the filter that keeps code out of EMCP Lite. The filter now reads that text as well.
+
 = 1.0.19 =
 
 * Changed: Content Mirror exports move from uploads/emcp-content-mirror to a folder with a private name, because nginx and Caddy do not honour the files that close it, so exports of drafts and private pages could be downloaded there. The move happens on the first wp-admin visit and keeps your .git folder. If Git or CI points at the old path, use the new one: list-content-exports returns it.
@@ -398,6 +404,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.20 =
+
+Security release: closes a way for Contributors to place a script in a draft, and for users to copy private Elementor pages. Please update.
 
 = 1.0.19 =
 
