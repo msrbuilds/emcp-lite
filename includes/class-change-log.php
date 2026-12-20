@@ -1201,6 +1201,15 @@ class EMCP_Tools_Change_Log {
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
 			return new WP_Error( 'rollback_failed', __( 'The post no longer exists.', 'emcp-lite' ) );
 		}
+		// Entries up to 1.0.19 name a mixed-case key in lowercase and took its value for absent. The database
+		// ignores case, so "delete eventdate" would remove the owner's "eventDate".
+		$names = array_map( 'strval', array_keys( (array) get_post_meta( $post_id ) ) );
+		foreach ( (array) ( $before['meta'] ?? array() ) as $key => $value ) {
+			if ( '__DELETE__' === $value && ! in_array( (string) $key, $names, true ) && in_array( strtolower( (string) $key ), array_map( 'strtolower', $names ), true ) ) {
+				/* translators: %s: custom field name */
+				return new WP_Error( 'snapshot_incomplete', sprintf( __( 'This entry did not record the earlier value of the custom field "%s". Nothing was changed.', 'emcp-lite' ), (string) $key ) );
+			}
+		}
 		$fields = ( isset( $before['fields'] ) && is_array( $before['fields'] ) ) ? $before['fields'] : array();
 		if ( ! empty( $fields ) ) {
 			$fields['ID'] = $post_id;

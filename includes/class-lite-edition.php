@@ -126,7 +126,7 @@ final class EMCP_Lite_Edition {
 			}
 			// The text itself as well: a widget can print a JSON-looking setting as it is, and
 			// markup in a key, or split over a key and a value, never shows up in the decoded values.
-			$error = self::markup_error( $value );
+			$error = self::markup_error( $value, is_array( $decoded ) );
 			if ( $error ) {
 				return $error;
 			}
@@ -134,8 +134,14 @@ final class EMCP_Lite_Edition {
 		return true;
 	}
 
-	/** The refusal for text a browser would run as code, or null. */
-	private static function markup_error( string $value ): ?WP_Error {
+	/**
+	 * The refusal for text a browser would run as code, or null.
+	 *
+	 * @param string $value Text.
+	 * @param bool   $json  The text is JSON whose decoded values were checked already. Read as it is, an
+	 *                      escaped quote ends an attribute early, so only real script attributes count.
+	 */
+	private static function markup_error( string $value, bool $json = false ): ?WP_Error {
 		if ( false === strpos( $value, '<' ) ) {
 			return null;
 		}
@@ -143,17 +149,28 @@ final class EMCP_Lite_Edition {
 			return new WP_Error( 'emcp_lite_code_not_supported', __( 'Executable markup and custom stylesheets are not available in EMCP Lite.', 'emcp-lite' ) );
 		}
 		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
-			$html = new WP_HTML_Tag_Processor( $value );
-			while ( $html->next_tag() ) {
-				foreach ( (array) $html->get_attribute_names_with_prefix( '' ) as $attribute ) {
-					$raw = $html->get_attribute( $attribute );
-					// Without a value it does nothing, and in escaped JSON a word such as "on" in an alt text reads as one.
-					if ( ! is_string( $raw ) ) {
-						continue;
+			// Inside SVG and MathML these hold markup, not text, so the processor must not skip their content.
+			if ( preg_match( '/<(?:svg|math)\b/i', $value ) ) {
+				$value = (string) preg_replace( '#<(/?)(?:title|textarea|xmp|noembed|noframes|noscript|plaintext)\b#i', '<$1x-text', $value );
+			}
+			// A tag left open is closed by whatever the page prints next, while the processor ignores it.
+			foreach ( array( '', '>', '">', "'>" ) as $end ) {
+				$html = new WP_HTML_Tag_Processor( $value . $end );
+				while ( $html->next_tag() ) {
+					foreach ( (array) $html->get_attribute_names_with_prefix( '' ) as $attribute ) {
+						$raw = $html->get_attribute( $attribute );
+						// Without a value it does nothing.
+						if ( ! is_string( $raw ) ) {
+							continue;
+						}
+						$refused = $json ? preg_match( '/^(?:on[a-z]{3,}|srcdoc)$/i', $attribute ) : preg_match( '/^(?:on.*|srcdoc|style)$/i', $attribute );
+						if ( $refused || preg_match( '/^(?:javascript|vbscript|data):/i', preg_replace( '/[\x00-\x20]+/', '', $raw ) ) ) {
+							return new WP_Error( 'emcp_lite_code_not_supported', __( 'Script attributes are not available in EMCP Lite.', 'emcp-lite' ) );
+						}
 					}
-					if ( 0 === stripos( $attribute, 'on' ) || in_array( strtolower( $attribute ), array( 'srcdoc', 'style' ), true ) || preg_match( '/^(?:javascript|vbscript|data):/i', preg_replace( '/[\x00-\x20]+/', '', $raw ) ) ) {
-						return new WP_Error( 'emcp_lite_code_not_supported', __( 'Script attributes are not available in EMCP Lite.', 'emcp-lite' ) );
-					}
+				}
+				if ( '' === $end && ! $html->paused_at_incomplete_token() ) {
+					break;
 				}
 			}
 		}
