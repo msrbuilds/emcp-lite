@@ -47,6 +47,7 @@ class EMCP_Tools_Bootstrap {
 		'includes/validators/class-settings-validator.php',
 		'includes/validators/class-widget-setting-keys.php',
 		'includes/class-secret.php',
+		'includes/class-secret-reseal.php',
 		'includes/oauth/class-oauth-util.php',
 		'includes/cloud/class-cloud.php',
 		'includes/cloud/class-cloud-http.php',
@@ -611,6 +612,7 @@ class EMCP_Tools_Bootstrap {
 		add_action( 'emcp_tools_folder_web_check', array( 'EMCP_Tools_Folder_Web_Check', 'daily' ) ); // EMCP_Tools_Folder_Web_Check::CRON.
 		add_action( 'admin_init', array( 'EMCP_Tools_Folder_Web_Check', 'maybe_schedule' ) );
 		add_action( 'admin_init', array( 'EMCP_Tools_Content_Mirror', 'maybe_migrate' ) );
+		add_action( 'admin_init', array( 'EMCP_Tools_Secret_Reseal', 'maybe_run' ) );
 		// Opt-in and deactivation feedback (Lite 1.0.14).
 		EMCP_Tools_Optin_Inventory::init();
 		EMCP_Tools_Optin_Proof::init();

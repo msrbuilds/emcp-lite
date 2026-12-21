@@ -29,6 +29,9 @@ final class EMCP_Lite_Uninstall {
 		// Lite owns its opt-in record, so it is removed whatever the shared-data guard decides.
 		self::optin_all();
 		if ( self::other_edition_installed() ) { return; }
+		// The key of a site without security keys. Everything it opens is deleted here.
+		$key_file = WP_CONTENT_DIR . '/emcp-key.php'; // EMCP_Tools_Secret::file_key().
+		if ( is_file( $key_file ) ) { wp_delete_file( $key_file ); }
 		if ( ! is_multisite() ) { self::site(); return; }
 		$offset = 0;
 		do {
@@ -90,10 +93,11 @@ final class EMCP_Lite_Uninstall {
 	private static function site(): void {
 		global $wpdb;
 		self::remove_oauth_extras();
-		foreach ( array( 'emcp_tools_cloud_connection', 'emcp_tools_site_uuid', 'emcp_tools_cloud_identity_base', 'emcp_tools_cloud_identity_hash', 'emcp_tools_gateway_provisioned', 'emcp_tools_gateway_tokens_extended', 'emcp_tools_cloud_site_name_sent', 'emcp_tools_cloud_site_name_hold', 'emcp_tools_oauth_db_version', 'emcp_tools_oauth_gc_throttle', 'emcp_tools_unsplash_access_key', 'emcp_tools_pexels_api_key', 'emcp_tools_pixabay_api_key', 'emcp_tools_folder_web_checks', 'emcp_blocksy_theme_lock' ) as $option ) {
+		foreach ( array( 'emcp_tools_cloud_connection', 'emcp_tools_site_uuid', 'emcp_tools_cloud_identity_base', 'emcp_tools_cloud_identity_hash', 'emcp_tools_gateway_provisioned', 'emcp_tools_gateway_tokens_extended', 'emcp_tools_cloud_site_name_sent', 'emcp_tools_cloud_site_name_hold', 'emcp_tools_oauth_db_version', 'emcp_tools_oauth_gc_throttle', 'emcp_tools_unsplash_access_key', 'emcp_tools_pexels_api_key', 'emcp_tools_pixabay_api_key', 'emcp_tools_folder_web_checks', 'emcp_blocksy_theme_lock', 'emcp_tools_secrets_resealed' ) as $option ) {
 			delete_option( $option );
 		}
 		delete_transient( 'emcp_tools_cloud_pending' );
+		delete_transient( 'emcp_tools_secrets_reseal_wait' );
 		delete_transient( 'emcp_tools_oauth_gc_throttle' );
 		foreach ( array( 'emcp_tools_oauth_gc', 'emcp_tools_cloud_keepalive', 'emcp_tools_cloud_site_name', 'emcp_tools_changes_prune', 'emcp_tools_changes_migrate', 'emcp_tools_refresh_pro_prompts', 'emcp_tools_refresh_pro_brand_kits', 'emcp_tools_folder_web_check' ) as $hook ) {
 			wp_clear_scheduled_hook( $hook );
