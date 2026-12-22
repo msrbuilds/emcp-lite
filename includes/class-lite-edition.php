@@ -161,7 +161,7 @@ final class EMCP_Lite_Edition {
 	}
 
 	/** @return true|WP_Error */
-	private static function changed_elements( array $elements, array $known ) {
+	private static function changed_elements( array $elements, array &$known ) {
 		foreach ( $elements as $element ) {
 			if ( ! is_array( $element ) ) {
 				$result = self::validate_write( $element );
@@ -172,6 +172,7 @@ final class EMCP_Lite_Edition {
 				}
 				$id  = is_scalar( $element['id'] ?? null ) ? (string) $element['id'] : '';
 				$old = $known[ $id ] ?? null;
+				unset( $known[ $id ] ); // A second element with this id is a new one.
 				// Another widget type can print the same setting differently, so then everything counts.
 				if ( $old && ( $old['elType'] ?? null ) === ( $element['elType'] ?? null ) && ( $old['widgetType'] ?? null ) === ( $element['widgetType'] ?? null ) ) {
 					if ( is_array( $element['settings'] ?? null ) && is_array( $old['settings'] ?? null ) ) {
@@ -219,17 +220,21 @@ final class EMCP_Lite_Edition {
 	private static function index_blocks( array $blocks, array &$known ): void {
 		foreach ( $blocks as $block ) {
 			if ( is_array( $block ) ) {
-				$known[ self::block_key( $block ) ] = true;
+				$key           = self::block_key( $block );
+				$known[ $key ] = ( $known[ $key ] ?? 0 ) + 1;
 				self::index_blocks( (array) ( $block['innerBlocks'] ?? array() ), $known );
 			}
 		}
 	}
 
 	/** @return true|WP_Error */
-	private static function changed_blocks( array $blocks, array $known ) {
+	private static function changed_blocks( array $blocks, array &$known ) {
 		foreach ( $blocks as $block ) {
 			$inner = is_array( $block ) ? (array) ( $block['innerBlocks'] ?? array() ) : array();
-			if ( ! is_array( $block ) || ! isset( $known[ self::block_key( $block ) ] ) ) {
+			$key   = is_array( $block ) ? self::block_key( $block ) : '';
+			if ( ! empty( $known[ $key ] ) ) {
+				--$known[ $key ]; // As many copies as are stored.
+			} else {
 				$own = $block;
 				if ( is_array( $own ) ) {
 					unset( $own['innerBlocks'] );
@@ -247,10 +252,18 @@ final class EMCP_Lite_Edition {
 		return true;
 	}
 
-	/** What a block stores itself: its name, attributes and the markup around its inner blocks. */
+	/**
+	 * What a block stores itself: its name, attributes and the markup around its inner blocks, byte
+	 * for byte. Only pieces that are nothing but space are left out; they change with the inner blocks.
+	 */
 	private static function block_key( array $block ): string {
-		$markup = implode( '', array_filter( (array) ( $block['innerContent'] ?? array() ), 'is_string' ) );
-		return md5( (string) wp_json_encode( array( $block['blockName'] ?? null, $block['attrs'] ?? array(), trim( (string) preg_replace( '/\s+/', ' ', $markup ) ) ) ) );
+		$markup = array_filter(
+			(array) ( $block['innerContent'] ?? array() ),
+			static function ( $piece ) {
+				return is_string( $piece ) && '' !== trim( $piece );
+			}
+		);
+		return md5( (string) wp_json_encode( array( $block['blockName'] ?? null, $block['attrs'] ?? array(), array_values( $markup ) ) ) );
 	}
 
 	/** Whether Lite never writes this document, whatever it holds. */

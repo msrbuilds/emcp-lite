@@ -51,6 +51,9 @@ class EMCP_Tools_Change_Log {
 	 */
 	public static $suppress = false;
 
+	/** @var int Page whose Elementor data an authorized undo is writing now, 0 for none. */
+	public static $undoing_page = 0;
+
 	/** @var EMCP_Tools_Change_Store|null */
 	private static $store = null;
 
@@ -714,11 +717,27 @@ class EMCP_Tools_Change_Log {
 		$resolved = class_exists( 'EMCP_Tools_Change_Recorder' ) ? EMCP_Tools_Change_Recorder::resolve_before( $rb ) : $rb;
 		$allowed = EMCP_Lite_Edition::validate_write( $resolved );
 		if ( is_wp_error( $allowed ) ) {
-			// The page held this code before the change, so putting it back adds none. The user
-			// must be one WordPress trusts with such markup.
-			$page = in_array( $resolved['type'] ?? '', array( 'elementor-data', 'post-fields' ), true ) ? (int) ( $resolved['post_id'] ?? 0 ) : 0;
-			if ( $page < 1 || EMCP_Lite_Edition::is_code_document( $page ) || ! current_user_can( 'unfiltered_html' ) ) {
+			// The page held this code before the change. Any editor may undo while the code is still
+			// there; bringing removed code back needs a user WordPress trusts with such markup.
+			$type = $resolved['type'] ?? '';
+			$page = in_array( $type, array( 'elementor-data', 'post-fields' ), true ) ? (int) ( $resolved['post_id'] ?? 0 ) : 0;
+			if ( $page < 1 || EMCP_Lite_Edition::is_code_document( $page ) ) {
 				return $allowed;
+			}
+			if ( ! current_user_can( 'unfiltered_html' ) ) {
+				$before = (array) ( $resolved['before'] ?? array() );
+				if ( 'elementor-data' === $type ) {
+					$now  = get_post_meta( $page, '_elementor_data', true );
+					$same = EMCP_Lite_Edition::validate_elements( $before, is_string( $now ) ? json_decode( $now, true ) : $now );
+				} else {
+					$content = (string) ( $before['fields']['post_content'] ?? '' );
+					$same    = EMCP_Lite_Edition::validate_blocks( parse_blocks( $content ), parse_blocks( (string) get_post_field( 'post_content', $page ) ) );
+					unset( $before['fields']['post_content'] );
+					$same = is_wp_error( $same ) ? $same : EMCP_Lite_Edition::validate_write( $before );
+				}
+				if ( is_wp_error( $same ) ) {
+					return $allowed;
+				}
 			}
 		}
 		if ( in_array( $resolved['type'] ?? '', array( 'user-create', 'user-fields', 'file-backup', 'file-create', 'db-before-image' ), true ) ) {
@@ -960,7 +979,12 @@ class EMCP_Tools_Change_Log {
 		}
 		switch ( $rb['type'] ?? '' ) {
 			case 'elementor-data':
-				return self::rollback_elementor( $rb );
+				self::$undoing_page = (int) ( $rb['post_id'] ?? 0 ); // authorize_rollback_target() checked its code.
+				try {
+					return self::rollback_elementor( $rb );
+				} finally {
+					self::$undoing_page = 0;
+				}
 			case 'file-backup':
 				return new WP_Error( 'emcp_lite_unsupported_rollback', __( 'This executable or database restore is not supported in EMCP Lite.', 'emcp-lite' ) );
 			case 'file-create':
