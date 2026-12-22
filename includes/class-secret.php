@@ -114,7 +114,7 @@ class EMCP_Tools_Secret {
 				return '';
 			}
 			$text = "<?php exit; /* EMCP Tools encrypts saved keys with this. Without this file they must be entered again.\nkey:" . bin2hex( random_bytes( 32 ) ) . "\n*/\n";
-			$done = strlen( $text ) === fwrite( $handle, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$done = strlen( $text ) === fwrite( $handle, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions, PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- wp-content itself, not the plugin folder: the key must outlive updates and stay out of the database.
 			$done = fclose( $handle ) && $done; // phpcs:ignore WordPress.WP.AlternativeFunctions
 			if ( ! $done ) {
 				@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
