@@ -310,7 +310,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 	 * @return \WP_Error|null
 	 */
 	private function save_tree( $post, array $tree ): ?\WP_Error {
-		$allowed = EMCP_Lite_Edition::validate_write( $tree );
+		$allowed = EMCP_Lite_Edition::validate_blocks( $tree, parse_blocks( (string) $post->post_content ) );
 		if ( is_wp_error( $allowed ) ) {
 			return $allowed;
 		}

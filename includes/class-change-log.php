@@ -714,7 +714,12 @@ class EMCP_Tools_Change_Log {
 		$resolved = class_exists( 'EMCP_Tools_Change_Recorder' ) ? EMCP_Tools_Change_Recorder::resolve_before( $rb ) : $rb;
 		$allowed = EMCP_Lite_Edition::validate_write( $resolved );
 		if ( is_wp_error( $allowed ) ) {
-			return $allowed;
+			// The page held this code before the change, so putting it back adds none. The user
+			// must be one WordPress trusts with such markup.
+			$page = in_array( $resolved['type'] ?? '', array( 'elementor-data', 'post-fields' ), true ) ? (int) ( $resolved['post_id'] ?? 0 ) : 0;
+			if ( $page < 1 || EMCP_Lite_Edition::is_code_document( $page ) || ! current_user_can( 'unfiltered_html' ) ) {
+				return $allowed;
+			}
 		}
 		if ( in_array( $resolved['type'] ?? '', array( 'user-create', 'user-fields', 'file-backup', 'file-create', 'db-before-image' ), true ) ) {
 			return new WP_Error( 'emcp_lite_unsupported_rollback', __( 'This administrative restore is not available in EMCP Lite.', 'emcp-lite' ) );

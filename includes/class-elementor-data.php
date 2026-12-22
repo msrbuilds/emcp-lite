@@ -321,7 +321,8 @@ class EMCP_Tools_Data {
 	 * @return bool|\WP_Error
 	 */
 	private function save_page_data_unguarded( int $post_id, array $data ) {
-		$allowed = EMCP_Lite_Edition::validate_write( $data );
+		$emcp_stored = get_post_meta( $post_id, '_elementor_data', true );
+		$allowed     = EMCP_Lite_Edition::validate_elements( $data, is_string( $emcp_stored ) ? json_decode( $emcp_stored, true ) : $emcp_stored );
 		if ( is_wp_error( $allowed ) ) {
 			return $allowed;
 		}
