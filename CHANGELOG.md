@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.24 - Unreleased
+
+- Fixed: Astra Write reported header and footer changes nobody could see. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings `header-layouts`, `footer-adv` and `footer-sml-layout`, but the tool still reported them as updated. It now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Astra Read marks them as not in use. Sites that still use Astra's old header and footer work as before.
+
 ## 1.0.23
 
 - Fixed: AI apps got no tools while Mail Mint was active. Mail Mint applies the rules for its own AI tools to every MCP server on the site. It counted all EMCP Lite tools as switched off, so AI apps connected and saw an empty list, and it limited calls to EMCP Lite to 60 a minute. EMCP Lite's server now leaves those rules out. Mail Mint's own MCP servers and tools keep them, and filters you added yourself still work.
