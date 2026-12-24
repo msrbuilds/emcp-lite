@@ -413,6 +413,9 @@ class EMCP_Tools_Plugin {
 				? array( 'EMCP_Tools_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
+
+		require_once __DIR__ . '/class-mcp-foreign-policy.php';
+		EMCP_Tools_MCP_Foreign_Policy::register();
 	}
 
 	/**
