@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.23
+Stable tag: 1.0.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -276,6 +276,12 @@ Not every change. History shows which entries support undo. An undo can be refus
 5. MCP Log: every request from your connected clients.
 
 == Changelog ==
+
+= 1.0.24 =
+
+* Security: Astra Write and Kadence Write check every value. These themes print their settings into the page's CSS, and the tools stored any text for a colour, font or size, so a value could add its own CSS rules. Values are now checked for each setting, and refused ones come back in `rejected` with the reason. Only connected users who may edit theme options could use the tools.
+* Fixed: Kadence Write now changes the global colour palette. It reported the palette as updated but saved it where Kadence doesn't read it. Send only the palettes you change; the others are kept.
+* Fixed: Astra Write reported header and footer changes nobody could see. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings `header-layouts`, `footer-adv` and `footer-sml-layout`, but the tool still reported them as updated. It now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Astra Read marks them as not in use. Sites that still use Astra's old header and footer work as before.
 
 = 1.0.23 =
 

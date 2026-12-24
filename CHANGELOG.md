@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.24 - Unreleased
+## 1.0.24
 
 - Security: Astra Write and Kadence Write check every value. These themes print their settings into the page's CSS, and the tools stored any text for a colour, font or size, so a value could add its own CSS rules. Values are now checked for each setting, and refused ones come back in `rejected` with the reason. Only connected users who may edit theme options could use the tools.
 - Fixed: Kadence Write now changes the global colour palette. It reported the palette as updated but saved it where Kadence doesn't read it. Send only the palettes you change; the others are kept.
