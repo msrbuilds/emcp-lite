@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.24
+Stable tag: 1.0.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -276,6 +276,12 @@ Not every change. History shows which entries support undo. An undo can be refus
 5. MCP Log: every request from your connected clients.
 
 == Changelog ==
+
+= 1.0.25 =
+
+* Changed: Cloud Config Sync is now three tools. `cloud-config-read` shows what is stored in EMCP Cloud, `cloud-config-push` stores this site's settings (or a brand kit or tool toggles), and `cloud-settings-apply` applies the stored settings to this site. The old tool did all three behind one switch. If you had it switched off, all three stay off; if it was on, they stay on. On new sites push and apply start switched off. Reconnect your AI app to see the new names.
+* Changed: An AI app that applies stored settings leaves some tools off. Tools that ship switched off and are off on this site stay off, the rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.
+* Fixed: Tools you switched off could come back on. A save while a module was off, or while the site wasn't connected to EMCP Cloud, could forget which of their tools were off.
 
 = 1.0.24 =
 
