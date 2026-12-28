@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Changed: Cloud Config Sync is now three tools. `cloud-config-read` shows what is stored in EMCP Cloud, `cloud-config-push` stores this site's settings (or a brand kit or tool toggles), and `cloud-settings-apply` applies the stored settings to this site. The old tool did all three behind one switch. If you had it switched off, all three stay off; if it was on, they stay on. On new sites push and apply start switched off. Reconnect your AI app to see the new names.
+- Changed: An AI app that applies stored settings leaves some tools off. Tools that ship switched off and are off on this site stay off, the rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.
+- Fixed: Tools you switched off could come back on. A save while a module was off, or while the site wasn't connected to EMCP Cloud, could forget which of their tools were off.
+
 ## 1.0.24
 
 - Security: Astra Write and Kadence Write check every value. These themes print their settings into the page's CSS, and the tools stored any text for a colour, font or size, so a value could add its own CSS rules. Values are now checked for each setting, and refused ones come back in `rejected` with the reason. Only connected users who may edit theme options could use the tools.

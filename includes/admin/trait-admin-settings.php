@@ -18,14 +18,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait EMCP_Tools_Admin_Settings_Trait {
 
 	public function maybe_apply_default_disabled_tools(): void {
-		$applied = (int) get_option( self::OPTION_DEFAULTS_APPLIED, 0 );
-		if ( $applied >= self::DEFAULTS_VERSION ) {
-			return;
+		$stored = get_option( self::OPTION_DISABLED_TOOLS, array() );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
 		}
 
-		$existing = get_option( self::OPTION_DISABLED_TOOLS, array() );
-		if ( ! is_array( $existing ) ) {
-			$existing = array();
+		// Not a new default: the owner's choice about cloud-config-sync, under its new names.
+		// Before the step check: a site that came from the full plugin, which counts its own
+		// steps, is past every step here.
+		$existing = self::split_cloud_config_sync( $stored );
+
+		$applied = (int) get_option( self::OPTION_DEFAULTS_APPLIED, 0 );
+		if ( $applied >= self::DEFAULTS_VERSION ) {
+			if ( $existing !== $stored ) {
+				update_option( self::OPTION_DISABLED_TOOLS, $existing );
+			}
+			return;
 		}
 
 		$changes  = $this->default_disabled_changes( $applied );
@@ -33,6 +41,26 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		$merged   = array_values( array_unique( array_merge( $existing, $changes['add'] ) ) );
 		update_option( self::OPTION_DISABLED_TOOLS, $merged );
 		update_option( self::OPTION_DEFAULTS_APPLIED, (string) self::DEFAULTS_VERSION );
+	}
+
+	/**
+	 * Carry a switched-off cloud-config-sync over to the three tools that replaced it (step 71).
+	 *
+	 * @param array $disabled Disabled tool slugs.
+	 * @return array
+	 */
+	public static function split_cloud_config_sync( array $disabled ): array {
+		if ( ! in_array( 'emcp-tools/cloud-config-sync', $disabled, true ) ) {
+			return $disabled;
+		}
+		return array_values(
+			array_unique(
+				array_merge(
+					array_diff( $disabled, array( 'emcp-tools/cloud-config-sync' ) ),
+					array( 'emcp-tools/cloud-config-read', 'emcp-tools/cloud-config-push', 'emcp-tools/cloud-settings-apply' )
+				)
+			)
+		);
 	}
 
 	/**
@@ -62,6 +90,13 @@ trait EMCP_Tools_Admin_Settings_Trait {
 					}
 				}
 			}
+		}
+
+		// v71: the Cloud settings tools that write ship off on a new site. A site from
+		// before the split keeps its choice (split_cloud_config_sync()).
+		if ( $applied < 1 ) {
+			$add[] = 'emcp-tools/cloud-config-push';
+			$add[] = 'emcp-tools/cloud-settings-apply';
 		}
 
 		// v2 — SEO/A11y Pro MCP tools ship disabled-by-default. Adding only the
@@ -418,8 +453,17 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @return string[]
 	 */
 	public function default_disabled_tool_slugs(): array {
+		return array_values( array_intersect( $this->shipped_off_slugs(), $this->get_all_tool_slugs() ) );
+	}
+
+	/**
+	 * Every tool that ships off, also those the catalog leaves out while their module is off.
+	 *
+	 * @return string[]
+	 */
+	public function shipped_off_slugs(): array {
 		$changes = $this->default_disabled_changes( 0 );
-		return array_values( array_intersect( array_diff( $changes['add'], $changes['strip'] ), $this->get_all_tool_slugs() ) );
+		return array_values( array_unique( array_diff( $changes['add'], $changes['strip'] ) ) );
 	}
 
 	/**
@@ -663,7 +707,9 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @return string[] Sanitized array of disabled tool slugs.
 	 */
 	public function sanitize_disabled_tools( $input ): array {
-		$all_tools = $this->get_all_tool_slugs();
+		// The catalog leaves tools out while their module is off or the site is not connected
+		// to EMCP Cloud. Without them here a save would forget that they are off.
+		$all_tools = array_values( array_unique( array_merge( $this->get_all_tool_slugs(), self::cloud_tool_slugs(), $this->shipped_off_slugs() ) ) );
 
 		// Only when the Tools settings form is being submitted do we INVERT the
 		// posted "enabled" checkboxes into a disabled list. We read the enabled

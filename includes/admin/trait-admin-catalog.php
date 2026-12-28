@@ -2210,10 +2210,20 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 						'description' => __( 'Pull a cloud artifact into this site by UUID. It lands as a new inactive draft.', 'emcp-lite' ),
 						'badges'      => array(),
 					),
-					'emcp-tools/cloud-config-sync' => array(
-						'label'       => __( 'Cloud Config Sync', 'emcp-lite' ),
-						'description' => __( 'Push or pull a config blob (settings, brand kit, tool toggles) to or from EMCP Cloud.', 'emcp-lite' ),
-						'badges'      => array(),
+					'emcp-tools/cloud-config-read' => array(
+						'label'       => __( 'Cloud Config Read', 'emcp-lite' ),
+						'description' => __( 'Read the settings, brand kit or tool toggles stored in EMCP Cloud. Nothing is changed.', 'emcp-lite' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'emcp-tools/cloud-config-push' => array(
+						'label'       => __( 'Cloud Config Push', 'emcp-lite' ),
+						'description' => __( 'Store this site\'s settings, a brand kit or tool toggles in EMCP Cloud. Replaces what is stored there.', 'emcp-lite' ),
+						'badges'      => array( 'destructive' ),
+					),
+					'emcp-tools/cloud-settings-apply' => array(
+						'label'       => __( 'Cloud Settings Apply', 'emcp-lite' ),
+						'description' => __( 'Apply the EMCP settings stored in EMCP Cloud to this site. Tools that ship off stay off. No undo.', 'emcp-lite' ),
+						'badges'      => array( 'destructive' ),
 					),
 					'emcp-tools/cloud-config-inspect' => array(
 						'label' => __( 'Inspect Managed Settings', 'emcp-lite' ),
