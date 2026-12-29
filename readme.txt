@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.25
+Stable tag: 1.0.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -276,6 +276,10 @@ Not every change. History shows which entries support undo. An undo can be refus
 5. MCP Log: every request from your connected clients.
 
 == Changelog ==
+
+= 1.0.26 =
+
+* Fixed: Export Content wrote empty files. On a page that isn't built with Elementor it reported success, but the file had no content in it. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page whose Elementor data is damaged, no longer replaces a good file with an empty one.
 
 = 1.0.25 =
 
