@@ -19,7 +19,6 @@
 /.agents/
 /.claude/
 /skills-lock.json
-/tests/
 *.test.js
 *.test.mjs
 /jest.config.js
