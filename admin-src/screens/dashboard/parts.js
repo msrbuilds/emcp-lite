@@ -363,15 +363,15 @@ export function CloudPanel( { cloud } ) {
 		[
 			'refresh-cw',
 			__( 'Connect through Gateway', 'emcp-lite' ),
-			__( 'Use enabled MCP tools with explicit Gateway consent.', 'emcp-lite' ),
+			__(
+				'Use enabled MCP tools with explicit Gateway consent.',
+				'emcp-lite'
+			),
 		],
 		[
 			'store',
 			__( 'Stay in control', 'emcp-lite' ),
-			__(
-				'Choose which tools are available on each site.',
-				'emcp-lite'
-			),
+			__( 'Choose which tools are available on each site.', 'emcp-lite' ),
 		],
 	];
 	return (

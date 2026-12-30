@@ -262,10 +262,7 @@ export function BuildersScreen( { data: initialData } ) {
 
 			<SaveBar
 				count={ form.count }
-				hint={ __(
-					'Reconnect your client after saving',
-					'emcp-lite'
-				) }
+				hint={ __( 'Reconnect your client after saving', 'emcp-lite' ) }
 				onDiscard={ form.discard }
 				onSave={ form.submit }
 				saving={ form.saving }

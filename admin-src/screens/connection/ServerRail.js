@@ -28,14 +28,8 @@ const API = '/emcp-tools/v1/admin/connection';
 function eventLabel( e ) {
 	const labels = {
 		'register:ok': __( 'Registered', 'emcp-lite' ),
-		'register:failed': __(
-			'Registration could not be saved',
-			'emcp-lite'
-		),
-		'authorize:unknown_client': __(
-			'Unknown app at sign-in',
-			'emcp-lite'
-		),
+		'register:failed': __( 'Registration could not be saved', 'emcp-lite' ),
+		'authorize:unknown_client': __( 'Unknown app at sign-in', 'emcp-lite' ),
 		'gc:deleted': __( 'Removed: never signed in', 'emcp-lite' ),
 		'delete:deleted': __( 'Removed', 'emcp-lite' ),
 	};
@@ -59,10 +53,7 @@ export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 			onSaved( res );
 			if ( res.ignored?.length ) {
 				toast.error(
-					__(
-						'OAuth sign-in needs HTTPS on this site.',
-						'emcp-lite'
-					)
+					__( 'OAuth sign-in needs HTTPS on this site.', 'emcp-lite' )
 				);
 			} else {
 				toast.success(
@@ -89,11 +80,7 @@ export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 		none: __( 'Not active', 'emcp-lite' ),
 	}[ status.adapter ];
 	const rows = [
-		[
-			__( 'EMCP Lite', 'emcp-lite' ),
-			__( 'Active', 'emcp-lite' ),
-			true,
-		],
+		[ __( 'EMCP Lite', 'emcp-lite' ), __( 'Active', 'emcp-lite' ), true ],
 		[
 			__( 'MCP Adapter', 'emcp-lite' ),
 			copy && ! copy.ours && copy.plugin

@@ -126,8 +126,11 @@ function flagNotice() {
 							'emcp-lite'
 						),
 						applied
-				  )
-				: __( 'Settings pulled from the cloud and applied.', 'emcp-lite' ),
+					)
+				: __(
+						'Settings pulled from the cloud and applied.',
+						'emcp-lite'
+					),
 		];
 	}
 	if ( 'err' === q.get( 'synced' ) ) {
@@ -176,11 +179,11 @@ export function syncErrorMessage( code ) {
 							'emcp-lite'
 						),
 						code
-				  )
+					)
 				: __(
 						'Settings sync failed. Please try again in a minute.',
 						'emcp-lite'
-				  );
+					);
 	}
 }
 

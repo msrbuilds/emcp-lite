@@ -258,8 +258,21 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 					</p>
 				) }
 				<p className="eui-conn__muted">
-					<a href="https://emcptools.com/privacy/" target="_blank" rel="noopener noreferrer">{ __( 'Privacy policy', 'emcp-lite' ) }</a>{ ' · ' }
-					<a href="https://emcptools.com/terms-of-service/" target="_blank" rel="noopener noreferrer">{ __( 'Terms of service', 'emcp-lite' ) }</a>
+					<a
+						href="https://emcptools.com/privacy/"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{ __( 'Privacy policy', 'emcp-lite' ) }
+					</a>
+					{ ' · ' }
+					<a
+						href="https://emcptools.com/terms-of-service/"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{ __( 'Terms of service', 'emcp-lite' ) }
+					</a>
 				</p>
 				{ c.connected && (
 					<div className="eui-conn__account-row">
@@ -293,10 +306,7 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 									className="eui-conn__setting-link"
 									href={ c.reissueUrl }
 								>
-									{ __(
-										'Re-issue credential',
-										'emcp-lite'
-									) }
+									{ __( 'Re-issue credential', 'emcp-lite' ) }
 								</a>
 							) }
 						</div>
@@ -398,10 +408,7 @@ export function CloudSection( { data, navigate = defaultNavigate } ) {
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								{ __(
-									'Upgrade your Cloud plan',
-									'emcp-lite'
-								) }
+								{ __( 'Upgrade your Cloud plan', 'emcp-lite' ) }
 							</a>
 						</>
 					) }

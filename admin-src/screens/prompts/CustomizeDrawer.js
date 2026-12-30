@@ -381,10 +381,7 @@ export function CustomizeDrawer( { prompt, aiChatUrl, onClose } ) {
 				<details className="eui-customize__preview">
 					<summary>
 						{ changed
-							? __(
-									'Preview the customized prompt',
-									'emcp-lite'
-								)
+							? __( 'Preview the customized prompt', 'emcp-lite' )
 							: __( 'Preview the prompt', 'emcp-lite' ) }
 					</summary>
 					<pre

@@ -66,10 +66,7 @@ export function oauthSteps( client, name, endpoint ) {
 		return [
 			{
 				kind: 'copy',
-				title: __(
-					'Add this site as an HTTP MCP server',
-					'emcp-lite'
-				),
+				title: __( 'Add this site as an HTTP MCP server', 'emcp-lite' ),
 				text: endpoint,
 			},
 			{

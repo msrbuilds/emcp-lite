@@ -295,10 +295,7 @@ export function RedirectsScreen( { data } ) {
 										) }
 										onClick={ () => accept( s ) }
 									>
-										{ __(
-											'Create redirect',
-											'emcp-lite'
-										) }
+										{ __( 'Create redirect', 'emcp-lite' ) }
 									</Button>
 									<Button
 										size="sm"

@@ -128,10 +128,7 @@ export function ModulesScreen( {
 							label={ __( 'Search modules', 'emcp-lite' ) }
 							value={ search }
 							onChange={ setSearch }
-							placeholder={ __(
-								'Search modules…',
-								'emcp-lite'
-							) }
+							placeholder={ __( 'Search modules…', 'emcp-lite' ) }
 						/>
 					</div>
 				}

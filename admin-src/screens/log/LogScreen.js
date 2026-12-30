@@ -145,7 +145,9 @@ export function LogScreen( { data } ) {
 			const res = await request(
 				qs ? `${ state.exportPath }?${ qs }` : state.exportPath
 			);
-			const blob = new Blob( [ res.csv ], { type: 'text/csv;charset=utf-8' } );
+			const blob = new Blob( [ res.csv ], {
+				type: 'text/csv;charset=utf-8',
+			} );
 			const url = window.URL.createObjectURL( blob );
 			const a = document.createElement( 'a' );
 			a.href = url;
@@ -303,9 +305,7 @@ export function LogScreen( { data } ) {
 							<th scope="col">
 								{ __( 'Request', 'emcp-lite' ) }
 							</th>
-							<th scope="col">
-								{ __( 'Status', 'emcp-lite' ) }
-							</th>
+							<th scope="col">{ __( 'Status', 'emcp-lite' ) }</th>
 							<th scope="col">
 								{ __( 'Duration', 'emcp-lite' ) }
 							</th>
