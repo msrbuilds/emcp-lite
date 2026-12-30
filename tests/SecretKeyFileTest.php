@@ -107,7 +107,6 @@ final class SecretKeyFileTest extends TestCase {
 		Secret::$constants = array( '', '' );
 		update_option( EMCP_Tools_Optin_State::OPTION, array_merge( EMCP_Tools_Optin_State::defaults(), array( 'state' => 'allowed', 'credential' => self::old_token( '{"base":"https://prod.example","site_key":"k"}', '', '' ) ) ) );
 		$run = new ReflectionMethod( EMCP_Tools_Secret_Reseal::class, 'lite_optin' );
-		$run->setAccessible( true );
 		$this->assertTrue( $run->invoke( null ) );
 		$state = EMCP_Tools_Optin_State::read();
 		$this->assertFalse( self::opens_with_public_key( $state['credential'] ) );
