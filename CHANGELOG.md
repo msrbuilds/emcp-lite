@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.27
 
 - Added: The EMCP Lite dashboard invites you to review the plugin on WordPress.org once, after successful tool calls more than three days apart.
 

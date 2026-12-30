@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor-mcp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.26
+Stable tag: 1.0.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -276,6 +276,10 @@ Not every change. History shows which entries support undo. An undo can be refus
 5. MCP Log: every request from your connected clients.
 
 == Changelog ==
+
+= 1.0.27 =
+
+* Added: The EMCP Lite dashboard invites you to review the plugin on WordPress.org once, after successful tool calls more than three days apart.
 
 = 1.0.26 =
 
