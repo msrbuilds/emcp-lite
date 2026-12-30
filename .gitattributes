@@ -1,0 +1,4 @@
+# Keep lint inputs and CI scripts identical on Windows and Linux.
+admin-src/** text eol=lf
+admin-build/** text eol=lf
+*.sh text eol=lf

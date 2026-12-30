@@ -16,7 +16,7 @@ final class MarkupFilterTest extends TestCase {
 		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			$dir = ( getenv( 'EMCP_WP_ROOT' ) ?: dirname( __DIR__, 4 ) ) . '/wp-includes/';
 			if ( is_file( $dir . 'html-api/class-wp-html-tag-processor.php' ) ) {
-				foreach ( array( 'utf8.php', 'class-wp-token-map.php', 'html-api/html5-named-character-references.php', 'html-api/class-wp-html-attribute-token.php', 'html-api/class-wp-html-span.php', 'html-api/class-wp-html-text-replacement.php', 'html-api/class-wp-html-decoder.php', 'html-api/class-wp-html-tag-processor.php' ) as $file ) {
+				foreach ( array( 'compat.php', 'utf8.php', 'class-wp-token-map.php', 'html-api/html5-named-character-references.php', 'html-api/class-wp-html-attribute-token.php', 'html-api/class-wp-html-span.php', 'html-api/class-wp-html-text-replacement.php', 'html-api/class-wp-html-decoder.php', 'html-api/class-wp-html-tag-processor.php' ) as $file ) {
 					if ( is_file( $dir . $file ) ) {
 						require_once $dir . $file;
 					}

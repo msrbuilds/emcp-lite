@@ -1,0 +1,14 @@
+{
+  "minimum_tests": 289,
+  "allowed_skips": {
+    "unit": []
+  },
+  "coverage": {
+    "covered": 2149,
+    "total": 46470
+  },
+  "windows_symlinks": [
+    "ContentMirrorFolderTest::test_a_linked_old_folder_beside_the_new_one_keeps_the_owners_files",
+    "ContentMirrorFolderTest::test_a_linked_old_folder_moves_as_a_link"
+  ]
+}

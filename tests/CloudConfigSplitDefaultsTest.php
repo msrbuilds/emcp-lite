@@ -8,6 +8,8 @@
 
 use PHPUnit\Framework\TestCase;
 
+require_once EMCP_TOOLS_DIR . 'includes/class-lite-edition.php';
+
 if ( ! trait_exists( 'EMCP_Tools_Admin_Settings_Trait', false ) ) {
 	require EMCP_TOOLS_DIR . 'includes/admin/trait-admin-settings.php';
 }
