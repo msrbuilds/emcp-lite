@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added: The EMCP Lite dashboard invites you to review the plugin on WordPress.org once, after successful tool calls more than three days apart.
+
 ## 1.0.26
 
 - Fixed: Export Content wrote empty files. On a page that isn't built with Elementor it reported success, but the file had no content in it. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page whose Elementor data is damaged, no longer replaces a good file with an empty one.

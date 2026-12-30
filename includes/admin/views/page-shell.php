@@ -42,6 +42,14 @@ $emcp_collapsed = EMCP_Tools_Admin_Frame::sidebar_collapsed(
 					<?php EMCP_Tools_Optin_Screen::render( $emcp_optin_state ); ?>
 				<?php else : ?>
 				<?php do_action( 'emcp_tools_frame_content_top', $active_tab ); ?>
+				<?php if ( EMCP_Tools_Activity_Stats::claim_review_notice( $active_tab ) ) : ?>
+					<div class="notice notice-info is-dismissible" id="emcp-review-notice">
+						<p>
+							<?php esc_html_e( 'How has EMCP Lite worked for you? Your review helps other WordPress users decide whether to try it.', 'emcp-lite' ); ?>
+							<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/emcp-lite/reviews/#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Review EMCP Lite on WordPress.org', 'emcp-lite' ); ?></a>
+						</p>
+					</div>
+				<?php endif; ?>
 				<?php if ( 'management' === $active_tab ) : ?>
 					<?php EMCP_Tools_Management_Access_Admin::render(); ?>
 				<?php elseif ( 'data-sharing' === $active_tab ) : ?>
